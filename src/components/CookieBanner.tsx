@@ -72,7 +72,7 @@ export default function CookieBanner() {
       className="fixed inset-x-3 bottom-3 sm:left-auto sm:right-4 sm:bottom-4 sm:max-w-sm z-[60] animate-slide-in"
     >
       <div className="glass-card p-4 shadow-2xl shadow-black/40">
-        <h2 className="text-sm font-bold mb-1">Anonymous analytics</h2>
+        <p className="text-sm font-bold mb-1">Anonymous analytics</p>
         <p className="text-xs text-muted-light leading-relaxed">
           Crisis Watch uses Google Analytics to understand which dashboards are
           useful. No ads, no profiles, no data sold. See our{" "}

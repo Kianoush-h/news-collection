@@ -12,25 +12,10 @@ import TimelineFromBriefs from "@/components/TimelineFromBriefs";
 
 const conflictEventJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Event",
-  name: "Iran-US Military Conflict 2026",
+  "@type": "WebPage",
+  name: "Iran-US Military Conflict 2026: live map and timeline",
   description:
     "Ongoing Iran-US military conflict including airstrikes, naval blockade of the Strait of Hormuz, missile and drone retaliations, and stalled ceasefire negotiations. Live tracking of strike locations, escalation events, and diplomatic milestones.",
-  startDate: "2026-02-28",
-  eventStatus: "https://schema.org/EventRescheduled",
-  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-  location: {
-    "@type": "Place",
-    name: "Middle East theater",
-    address: {
-      "@type": "PostalAddress",
-      addressRegion: "Middle East",
-    },
-  },
-  organizer: {
-    "@type": "Organization",
-    name: "State actors: United States, Iran, Israel",
-  },
   about: {
     "@type": "Thing",
     name: "Iran-US conflict, Strait of Hormuz blockade, oil supply disruption",

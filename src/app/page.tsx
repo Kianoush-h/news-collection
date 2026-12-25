@@ -79,7 +79,7 @@ export default function Home() {
       </div>
 
       {/* Live Breaking Banner — rotates every 10s */}
-      <div className="relative overflow-hidden rounded-2xl border border-accent-red/20">
+      <div className="relative overflow-hidden rounded-2xl border border-accent-red/20 min-h-[84px]">
         <div className="absolute inset-0 bg-gradient-to-r from-red-950/40 via-red-900/20 to-orange-950/30" />
         <div className="relative px-5 py-4 flex items-start gap-4">
           <div className="mt-0.5 flex-shrink-0">

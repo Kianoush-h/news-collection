@@ -93,10 +93,6 @@ export default function RootLayout({
 `,
           }}
         />
-        <link
-          rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        />
         {/* Structured Data for Google Rich Results */}
         <script
           type="application/ld+json"
@@ -125,14 +121,6 @@ export default function RootLayout({
               description:
                 "Live Iran-US conflict dashboard with real-time data on oil prices, Strait of Hormuz, gas prices, war timeline, and global impact.",
               publisher: { "@type": "Organization", name: "Crisis Watch" },
-              potentialAction: {
-                "@type": "SearchAction",
-                target: {
-                  "@type": "EntryPoint",
-                  urlTemplate: "https://www.crisiswatch.ca/blog?q={search_term_string}",
-                },
-                "query-input": "required name=search_term_string",
-              },
             }).replace(/</g, "\\u003c"),
           }}
         />

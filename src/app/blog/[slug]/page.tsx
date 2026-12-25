@@ -57,6 +57,7 @@ export default async function ArticlePage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
+    image: [`${SITE_URL}/blog/${article.slug}/opengraph-image`],
     description: article.description,
     datePublished: `${article.datePublished}T12:00:00Z`,
     dateModified: `${article.dateModified}T12:00:00Z`,

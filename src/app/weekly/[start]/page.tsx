@@ -9,6 +9,13 @@ import { alternates, openGraph, twitter, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+/** A recap is dated the morning after the week it covers, not the moment it was (re)generated. */
+function publishedAt(end: string): string {
+  const d = new Date(`${end}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString();
+}
+
 interface PageProps {
   params: Promise<{ start: string }>;
 }
@@ -18,7 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const w = getWeekly(start);
   if (!w) return { title: "Recap not found" };
   const path = `/weekly/${w.start}`;
-  const title = `${w.title} — Week of ${w.label}`;
+  const title = { absolute: w.title.length > 70 ? `${w.title.slice(0, 67).trimEnd()}…` : w.title };
   const desc = w.summary.length > 155 ? w.summary.slice(0, 152).trimEnd() + "…" : w.summary;
   return {
     title,
@@ -27,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       ...openGraph({ title: w.title, description: desc, path, type: "article", imagePath: "/opengraph-image" }),
       type: "article",
-      publishedTime: w.generatedAt,
+      publishedTime: publishedAt(w.end),
       modifiedTime: w.generatedAt,
       authors: [`${SITE_URL}/about`],
     },
@@ -66,9 +73,10 @@ export default async function WeeklyPage({ params }: PageProps) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    headline: w.title,
+    headline: w.title.slice(0, 110),
     description: w.summary,
-    datePublished: w.generatedAt,
+    image: [`${SITE_URL}/opengraph-image`],
+    datePublished: publishedAt(w.end),
     dateModified: w.generatedAt,
     author: { "@type": "Organization", name: "Crisis Watch", url: `${SITE_URL}/about` },
     publisher: { "@type": "Organization", name: "Crisis Watch", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon` } },

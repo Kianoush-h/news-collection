@@ -25,7 +25,7 @@ export default function WeeklyIndexPage() {
     hasPart: weeks.slice(0, 30).map((w) => ({
       "@type": "NewsArticle",
       headline: w.title,
-      datePublished: w.generatedAt,
+      datePublished: `${w.end}T12:00:00Z`,
       url: `${SITE_URL}/weekly/${w.start}`,
     })),
   };

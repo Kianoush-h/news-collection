@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const b = getBrief(date);
   if (!b) return { title: "Brief not found" };
   const path = `/brief/${b.date}`;
-  const title = `${b.title} — ${b.dateLabel}`;
+  const title = { absolute: b.title.length > 70 ? `${b.title.slice(0, 67).trimEnd()}…` : b.title };
   const desc = b.summary.length > 155 ? b.summary.slice(0, 152).trimEnd() + "…" : b.summary;
   return {
     title,
@@ -50,8 +50,9 @@ export default async function BriefPage({ params }: PageProps) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    headline: b.title,
+    headline: b.title.slice(0, 110),
     description: b.summary,
+    image: [`${SITE_URL}/opengraph-image`],
     datePublished: `${b.date}T10:00:00Z`,
     dateModified: b.generatedAt,
     author: { "@type": "Organization", name: "Crisis Watch", url: `${SITE_URL}/about` },
@@ -110,7 +111,7 @@ export default async function BriefPage({ params }: PageProps) {
           <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">Sources used</h2>
           <ul className="mt-3 space-y-1.5 text-sm">
             {b.sources.map((s) => (
-              <li key={s.url} className="truncate">
+              <li key={s.url} className="break-words">
                 <a href={s.url} target="_blank" rel="noopener nofollow" className="text-accent-blue hover:underline">
                   {s.title}
                 </a>
@@ -118,6 +119,11 @@ export default async function BriefPage({ params }: PageProps) {
               </li>
             ))}
           </ul>
+          {b.corrected && (
+            <p className="mt-3 text-[11px] leading-snug text-accent-amber">
+              Market figures in this brief were corrected on {b.corrected}: the price feed used at the time had been serving stale values.
+            </p>
+          )}
           <p className="mt-3 text-[11px] leading-snug text-muted">
             This brief is generated automatically from the headlines above and the live figures on this site, then published without manual editing. Prices are the values shown on the dashboard at generation time.
           </p>

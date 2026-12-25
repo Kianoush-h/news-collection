@@ -17,7 +17,8 @@ interface Glance {
 /** The morning brief in one card: the day in a nutshell, the key points and what to watch. */
 export default function TodayAtAGlance() {
   const { data } = useLiveData<Glance>("/api/brief/latest", 600000);
-  if (!data || data.empty) return null;
+  if (!data) return <section className="glass-card p-5 min-h-[220px]" aria-hidden="true" />;
+  if (data.empty) return null;
   return (
     <section className="glass-card p-5 border-accent-blue/20" aria-labelledby="glance-title">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">

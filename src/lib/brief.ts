@@ -45,6 +45,8 @@ export interface Brief {
   readingTime: string;
   generatedAt: string;
   model: string;
+  /** Set when the figures were corrected after publication (YYYY-MM-DD). */
+  corrected?: string;
 }
 
 const DIR = path.join(process.cwd(), ".data", "briefs");
@@ -183,7 +185,7 @@ Write today's brief from ONLY the material below. Rules:
 
 Return STRICT JSON only, no markdown fences, with exactly this shape:
 {
-  "title": string (max 90 characters, a headline for the day, no date in it),
+  "title": string (max 65 characters, a headline for the day, no date in it),
   "summary": string (one paragraph, 45-70 words, the day in a nutshell),
   "keyPoints": string[] (5 bullets, each under 22 words),
   "sections": [

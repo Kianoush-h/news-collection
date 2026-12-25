@@ -177,7 +177,7 @@ Write the recap of the week from ONLY the material below, which is the week's ow
 
 Return STRICT JSON only, no markdown fences, with exactly this shape:
 {
-  "title": string (max 90 characters, a headline for the week, no dates in it),
+  "title": string (max 65 characters, a headline for the week, no dates in it),
   "summary": string (one paragraph, 50-80 words, the week in a nutshell),
   "keyPoints": string[] (5 bullets, each under 22 words),
   "sections": [

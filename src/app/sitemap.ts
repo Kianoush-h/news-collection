@@ -2,13 +2,17 @@ import { MetadataRoute } from "next";
 import { articlesAll as articles } from "@/lib/articles";
 import { listBriefs } from "@/lib/brief";
 import { listWeekly } from "@/lib/weekly";
+import { dbLastRefresh, ensureStarted } from "@/lib/db";
 
 // Briefs are added daily, so the sitemap is built per request.
 export const dynamic = "force-dynamic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.crisiswatch.ca";
-  const now = new Date();
+  ensureStarted();
+  // Dashboards change with every data refresh; fixed pages carry the date of their last edit.
+  const now = new Date(dbLastRefresh() || Date.now());
+  const edited = new Date("2026-12-25T00:00:00Z");
 
   const dashboards: MetadataRoute.Sitemap = [
     {
@@ -79,25 +83,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: now,
+      lastModified: edited,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: now,
+      lastModified: edited,
       changeFrequency: "monthly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/llms.txt`,
-      lastModified: now,
+      lastModified: edited,
       changeFrequency: "weekly",
       priority: 0.2,
     },
     {
       url: `${baseUrl}/llms-full.txt`,
-      lastModified: now,
+      lastModified: edited,
       changeFrequency: "weekly",
       priority: 0.2,
     },

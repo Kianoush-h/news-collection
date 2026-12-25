@@ -78,7 +78,7 @@ export async function GET() {
     items.push(`    <item>
       <title>${escape(p.title)}</title>
       <link>${escape(link)}</link>
-      <guid isPermaLink="false">${escape(p.id)}</guid>
+      <guid isPermaLink="false">${escape(p.url ? "u:" + Buffer.from(p.url).toString("base64url").slice(0, 40) : p.id)}</guid>
       <pubDate>${rfc822(p.time)}</pubDate>
       <category>${escape(p.category)}</category>
       ${p.source ? `<source url="${baseUrl}/blog">${escape(p.source)}</source>` : ""}

@@ -154,6 +154,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 onClick={onClose}
                 className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 ${
                   isActive
@@ -202,6 +203,12 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             Sources: Google News, BBC, Al Jazeera, GDELT
           </div>
           <div className="flex flex-col gap-1 pt-1">
+            <Link href="/oil-price-today" onClick={onClose} className="block text-[10px] text-muted hover:text-muted-light transition-colors">
+              Oil price today
+            </Link>
+            <Link href="/gas-prices-today" onClick={onClose} className="block text-[10px] text-muted hover:text-muted-light transition-colors">
+              Gas prices today
+            </Link>
             <Link
               href="/about"
               onClick={onClose}
