@@ -9,7 +9,7 @@ export default async function OGImage() {
     eyebrow: "About",
     title: "Methodology, data sources, editorial policy",
     subtitle:
-      "How Crisis Watch aggregates Reuters, AP, GDELT, Al Jazeera, Yahoo Finance, NASA FIRMS, and MarineTraffic into one dashboard.",
+      "How Crisis Watch builds its dashboards from Google News, BBC, Al Jazeera, GDELT, Yahoo Finance and NASA FIRMS.",
     accent: "blue",
     badge: "METHODOLOGY",
   });

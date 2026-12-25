@@ -161,7 +161,7 @@ function gatherContext(date: string): { prompt: string; sources: BriefSource[] }
   const lines: string[] = [];
   lines.push(`Date: ${dateLabel(date)} (day ${day} of the Iran-US conflict that began February 28, 2026).`);
   lines.push(`Market snapshot (USD): Brent ${pct(prices.oil?.brent)}, WTI ${pct(prices.oil?.wti)}, RBOB gasoline ${pct(prices.gasoline)}, natural gas ${pct(prices.naturalGas)}, gold ${pct(prices.gold)}, VIX ${pct(prices.vix)}.`);
-  if (strait?.status) lines.push(`Strait of Hormuz model: status ${strait.status}, oil flow ${strait.oilFlow ?? "n/a"}.`);
+  if (strait?.status) lines.push(`Strait of Hormuz (a model estimate from the oil premium and shipping headlines, not a measurement; if you mention it, call it a modelled estimate): status ${strait.status}, estimated flow ${strait.oilFlow ?? "n/a"}.`);
   if (fires?.length) lines.push(`NASA FIRMS: ${fires.length} thermal hotspots detected in the Middle East in the last 24 hours.`);
   if (previous) lines.push(`Yesterday's brief (${previous.dateLabel}) was titled "${previous.title}": ${previous.summary}`);
   lines.push("");

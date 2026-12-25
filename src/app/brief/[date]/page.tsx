@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import SubscribeBox from "@/components/SubscribeBox";
 import { ensureStarted } from "@/lib/db";
-import { getBrief, listBriefs } from "@/lib/brief";
+import { getBrief, listBriefs, type Brief } from "@/lib/brief";
+import { getWeekly, weekStart } from "@/lib/weekly";
 import { alternates, openGraph, twitter, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,16 @@ function shortText(text: string, max = 155): string {
   return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
 }
 
+/** "Dec 25, 2026" */
+function shortDate(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+/** A corrected brief was last modified on the correction day. */
+function modifiedAt(b: Brief): string {
+  return b.corrected ? `${b.corrected}T22:00:00Z` : b.generatedAt;
+}
+
 interface PageProps {
   params: Promise<{ date: string }>;
 }
@@ -26,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const b = getBrief(date);
   if (!b) return { title: "Brief not found" };
   const path = `/brief/${b.date}`;
-  const title = { absolute: `${b.title} (${b.dateLabel})` };
+  const title = { absolute: `${shortText(b.title, 58).replace(/…$/, "")} · ${shortDate(b.date)}` };
   const desc = shortText(b.summary);
   return {
     title,
@@ -35,8 +46,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       ...openGraph({ title: b.title, description: desc, path, type: "article", imagePath: "/opengraph-image" }),
       type: "article",
-      publishedTime: `${b.date}T10:00:00Z`,
-      modifiedTime: b.generatedAt,
+      publishedTime: `${b.date}T11:00:00Z`,
+      modifiedTime: modifiedAt(b),
       authors: [`${SITE_URL}/about`],
     },
     twitter: twitter({ title: b.title, description: desc }),
@@ -54,6 +65,7 @@ export default async function BriefPage({ params }: PageProps) {
   const newer = idx > 0 ? all[idx - 1] : null;
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
   const url = `${SITE_URL}/brief/${b.date}`;
+  const week = getWeekly(weekStart(b.date));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -61,8 +73,8 @@ export default async function BriefPage({ params }: PageProps) {
     headline: b.title.slice(0, 110),
     description: b.summary,
     image: [`${SITE_URL}/opengraph-image`],
-    datePublished: `${b.date}T10:00:00Z`,
-    dateModified: b.generatedAt,
+    datePublished: `${b.date}T11:00:00Z`,
+    dateModified: modifiedAt(b),
     author: { "@type": "Organization", name: "Crisis Watch", url: `${SITE_URL}/about` },
     publisher: { "@type": "Organization", name: "Crisis Watch", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon` } },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -137,6 +149,15 @@ export default async function BriefPage({ params }: PageProps) {
             This brief is generated automatically from the headlines above and the live figures on this site, then published without manual editing. Prices are the values shown on the dashboard at generation time.
           </p>
         </section>
+      )}
+
+      {week && (
+        <p className="mt-8 text-sm text-muted-light">
+          The week this brief belongs to, in one page:{" "}
+          <Link href={`/weekly/${week.start}`} className="text-accent-blue hover:underline">
+            {week.title}
+          </Link>
+        </p>
       )}
 
       <div className="mt-10">

@@ -105,7 +105,7 @@ export default function RootLayout({
               logo: "https://www.crisiswatch.ca/icon",
               email: "contact@crisiswatch.ca",
               description:
-                "Real-time conflict and crisis dashboard aggregating data from Reuters, AP, GDELT, Al Jazeera, Yahoo Finance, and MarineTraffic.",
+                "Real-time Iran-US conflict dashboard: oil prices, the Strait of Hormuz, gas prices and a daily brief, built from Google News, BBC and Al Jazeera feeds, GDELT, Yahoo Finance and NASA FIRMS.",
               sameAs: [],
             }).replace(/</g, "\\u003c"),
           }}

@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const w = getWeekly(start);
   if (!w) return { title: "Recap not found" };
   const path = `/weekly/${w.start}`;
-  const title = { absolute: `${w.title} (Week of ${w.label})` };
+  const title = { absolute: `${shortText(w.title, 58).replace(/…$/, "")} · Week of ${w.label.replace(/, \d{4}$/, "")}` };
   const desc = shortText(w.summary);
   return {
     title,

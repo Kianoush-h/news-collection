@@ -44,7 +44,7 @@ export async function GET() {
       <title>${escape(`Daily brief, ${b.dateLabel}: ${b.title}`)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <pubDate>${rfc822(b.generatedAt)}</pubDate>
+      <pubDate>${rfc822(`${b.date}T11:00:00Z`)}</pubDate>
       <category>Daily brief</category>
       <description>${escape(b.summary)}</description>
     </item>`);

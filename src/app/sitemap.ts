@@ -11,8 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.crisiswatch.ca";
   ensureStarted();
   // Dashboards change with every data refresh; fixed pages carry the date of their last edit.
-  const now = new Date(dbLastRefresh() || Date.now());
   const edited = new Date("2026-12-25T00:00:00Z");
+  const now = edited; // dashboards change by the minute, but their page content was last edited on this date
+  void dbLastRefresh;
   const briefs = listBriefs();
   const weeks = listWeekly();
   const newestBrief = briefs[0] ? new Date(briefs[0].generatedAt) : edited;
@@ -22,31 +23,31 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: baseUrl,
       lastModified: now,
-      changeFrequency: "always",
+      changeFrequency: "hourly",
       priority: 1,
     },
     {
       url: `${baseUrl}/hormuz`,
       lastModified: now,
-      changeFrequency: "always",
+      changeFrequency: "hourly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/impact`,
       lastModified: now,
-      changeFrequency: "always",
+      changeFrequency: "hourly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/conflict-map`,
       lastModified: now,
-      changeFrequency: "always",
+      changeFrequency: "hourly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/oil-energy`,
       lastModified: now,
-      changeFrequency: "always",
+      changeFrequency: "hourly",
       priority: 0.9,
     },
     {
@@ -115,7 +116,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const briefPages: MetadataRoute.Sitemap = briefs.map((b) => ({
     url: `${baseUrl}/brief/${b.date}`,
-    lastModified: new Date(b.generatedAt),
+    lastModified: new Date(b.corrected ? `${b.corrected}T22:00:00Z` : b.generatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.8,
   }));

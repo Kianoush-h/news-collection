@@ -34,7 +34,8 @@ export default function BriefIndexPage() {
     hasPart: briefs.slice(0, 30).map((b) => ({
       "@type": "NewsArticle",
       headline: b.title,
-      datePublished: `${b.date}T10:00:00Z`,
+      datePublished: `${b.date}T11:00:00Z`,
+      dateModified: b.corrected ? `${b.corrected}T22:00:00Z` : b.generatedAt,
       url: `${SITE_URL}/brief/${b.date}`,
     })),
   };

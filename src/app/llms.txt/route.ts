@@ -13,11 +13,11 @@ export async function GET() {
   lines.push(`# Crisis Watch`);
   lines.push("");
   lines.push(
-    `> Real-time Iran-US conflict dashboard. Live data on oil prices, the Strait of Hormuz blockade, gas prices by state, war timeline, and global market impact. Aggregated from Reuters, AP, GDELT, Al Jazeera, Yahoo Finance, NASA FIRMS, and MarineTraffic.`,
+    `> Real-time Iran-US conflict dashboard. Live data on oil prices, the Strait of Hormuz blockade, gas prices by state, war timeline, and global market impact. Sources: Google News, BBC and Al Jazeera feeds, GDELT, Yahoo Finance and NASA FIRMS.`,
   );
   lines.push("");
   lines.push(
-    `Crisis Watch is an independently operated, free-to-use dashboard launched in early 2026. It does not produce original reporting; every figure is sourced to a public third party. Market data refreshes every 60 seconds; the live blog refreshes every 3 minutes; the conflict timeline is re-validated hourly.`,
+    `Crisis Watch is an independently operated, free-to-use dashboard launched in early 2026. It does not produce original reporting; every figure is sourced to a public third party. Market data and the headline feed refresh every 5 minutes; the daily brief is written at 06:00 Eastern; the weekly recap on Monday mornings.`,
   );
   lines.push("");
 
