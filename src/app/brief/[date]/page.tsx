@@ -106,6 +106,12 @@ export default async function BriefPage({ params }: PageProps) {
         ))}
       </div>
 
+      {b.corrected && (
+        <p className="mt-8 rounded-xl border border-accent-amber/30 bg-accent-amber/5 px-4 py-3 text-xs leading-snug text-accent-amber">
+          Correction, {b.corrected}: the market figures in this brief were replaced with the actual closes for the day. The price feed used when it was written had been serving stale values.
+        </p>
+      )}
+
       {b.sources.length > 0 && (
         <section className="mt-10 rounded-2xl border border-card-border bg-card-bg p-5">
           <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">Sources used</h2>
@@ -119,11 +125,6 @@ export default async function BriefPage({ params }: PageProps) {
               </li>
             ))}
           </ul>
-          {b.corrected && (
-            <p className="mt-3 text-[11px] leading-snug text-accent-amber">
-              Market figures in this brief were corrected on {b.corrected}: the price feed used at the time had been serving stale values.
-            </p>
-          )}
           <p className="mt-3 text-[11px] leading-snug text-muted">
             This brief is generated automatically from the headlines above and the live figures on this site, then published without manual editing. Prices are the values shown on the dashboard at generation time.
           </p>
