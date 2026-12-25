@@ -97,24 +97,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.3,
     },
-    {
-      url: `${baseUrl}/llms.txt`,
-      lastModified: edited,
-      changeFrequency: "weekly",
-      priority: 0.2,
-    },
-    {
-      url: `${baseUrl}/llms-full.txt`,
-      lastModified: edited,
-      changeFrequency: "weekly",
-      priority: 0.2,
-    },
-    {
-      url: `${baseUrl}/feed.xml`,
-      lastModified: now,
-      changeFrequency: "hourly",
-      priority: 0.4,
-    },
   ];
 
   const articlePages: MetadataRoute.Sitemap = articles.map((a) => ({

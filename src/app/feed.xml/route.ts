@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { dbGet, ensureStarted } from "@/lib/db";
 import { articlesAll as articles } from "@/lib/articles";
 import { listBriefs } from "@/lib/brief";
@@ -78,7 +79,7 @@ export async function GET() {
     items.push(`    <item>
       <title>${escape(p.title)}</title>
       <link>${escape(link)}</link>
-      <guid isPermaLink="false">${escape(p.url ? "u:" + Buffer.from(p.url).toString("base64url").slice(0, 40) : p.id)}</guid>
+      <guid isPermaLink="false">${escape(p.url ? "u:" + createHash("sha1").update(p.url).digest("hex").slice(0, 24) : p.id)}</guid>
       <pubDate>${rfc822(p.time)}</pubDate>
       <category>${escape(p.category)}</category>
       ${p.source ? `<source url="${baseUrl}/blog">${escape(p.source)}</source>` : ""}
