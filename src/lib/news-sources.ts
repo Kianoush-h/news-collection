@@ -86,6 +86,40 @@ async function fetchFeed(feed: { name: string; url: string }): Promise<Headline[
   }
 }
 
+const STOP = new Set(["a", "an", "the", "of", "in", "on", "at", "to", "as", "for", "and", "or", "with", "by", "from", "is", "are", "its", "it", "s", "amid", "after", "over", "says", "say", "said", "new", "latest", "live", "news", "update", "updates"]);
+
+/** The meaningful words of a headline, for comparing two headlines about the same event. */
+export function wordSet(title: string): Set<string> {
+  return new Set(
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !STOP.has(w))
+      .map((w) => w.replace(/(ies|es|s)$/, "")),
+  );
+}
+
+/** Two headlines are the same story when most of their meaningful words overlap. */
+export function sameStory(a: Set<string>, b: Set<string>): boolean {
+  if (a.size === 0 || b.size === 0) return false;
+  let shared = 0;
+  for (const w of a) if (b.has(w)) shared++;
+  const smaller = Math.min(a.size, b.size);
+  return shared / smaller >= 0.6 && shared >= 3;
+}
+
+/** Keeps the first (newest) of each story; later near-duplicates from other outlets are dropped. */
+export function dedupeStories(list: Headline[]): Headline[] {
+  const kept: { h: Headline; words: Set<string> }[] = [];
+  for (const h of list) {
+    const words = wordSet(h.title);
+    if (kept.some((k) => sameStory(k.words, words))) continue;
+    kept.push({ h, words });
+  }
+  return kept.map((k) => k.h);
+}
+
 /** Every relevant headline from every feed, newest first, duplicates removed, at most 36 hours old. */
 export async function fetchRssHeadlines(): Promise<Headline[]> {
   const lists = await Promise.all(FEEDS.map(fetchFeed));

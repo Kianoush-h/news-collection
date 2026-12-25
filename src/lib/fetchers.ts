@@ -1,6 +1,6 @@
 import YahooFinance from "yahoo-finance2";
 import { cached } from "./cache";
-import { fetchRssHeadlines, isRelevant, relativeTime as relTime, type Headline } from "./news-sources";
+import { fetchRssHeadlines, isRelevant, dedupeStories, relativeTime as relTime, type Headline } from "./news-sources";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
@@ -291,7 +291,7 @@ export async function fetchNews() {
     const [gdelt, rss] = await Promise.all([fetchGdeltHeadlines(), fetchRssHeadlines()]);
     const cutoff = Date.now() - 36 * 3600 * 1000;
     const seen = new Set<string>();
-    const unique: Headline[] = [];
+    let unique: Headline[] = [];
     for (const h of [...rss, ...gdelt]) {
       if (!isRelevant(h.title) || new Date(h.at).getTime() < cutoff) continue;
       const key = h.title.toLowerCase().replace(/[^a-z0-9 ]/g, "").slice(0, 60);
@@ -300,6 +300,9 @@ export async function fetchNews() {
       unique.push(h);
     }
     unique.sort((a, b) => b.at.localeCompare(a.at));
+    const before = unique.length;
+    unique = dedupeStories(unique);
+    if (before !== unique.length) console.log(`News: merged ${before - unique.length} near-duplicate headlines`);
     if (unique.length === 0) {
       console.error("News: no relevant headlines from any source");
       return { ticker: [], blog: [], error: "no headlines", updatedAt: new Date().toISOString() };
