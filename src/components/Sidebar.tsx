@@ -192,7 +192,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             <span className="text-[10px] text-muted">Auto-refresh: 60s</span>
           </div>
           <div className="text-[10px] text-muted leading-relaxed">
-            Sources: Reuters, AP, GDELT, Al Jazeera
+            Sources: Google News, BBC, Al Jazeera, GDELT
           </div>
           <div className="flex flex-col gap-1 pt-1">
             <Link

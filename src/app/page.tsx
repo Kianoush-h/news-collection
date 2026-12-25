@@ -250,8 +250,8 @@ export default function Home() {
       {/* About link — credibility signal for first-time visitors */}
       <section className="glass-card p-5 text-sm leading-relaxed text-foreground/75">
         <p>
-          Crisis Watch aggregates real-time conflict data from Reuters, AP,
-          GDELT, Al Jazeera, Yahoo Finance, NASA FIRMS, and MarineTraffic. We
+          Crisis Watch aggregates real-time conflict data from Google News,
+          BBC, Al Jazeera, GDELT, Yahoo Finance, NASA FIRMS, and MarineTraffic. We
           are independently operated and do not accept payment for editorial
           coverage. Read about our{" "}
           <Link href="/about" className="text-accent-blue hover:underline">

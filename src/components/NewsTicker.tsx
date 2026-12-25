@@ -29,7 +29,7 @@ export default function NewsTicker() {
           <span className="w-2 h-2 rounded-full bg-accent-red animate-pulse-live" />
           <h3 className="text-sm font-bold">Live Feed</h3>
         </div>
-        <span className="text-[10px] text-muted font-mono">GDELT — Auto-updating</span>
+        <span className="text-[10px] text-muted font-mono">Several outlets · auto-updating</span>
       </div>
 
       {/* News Items */}
