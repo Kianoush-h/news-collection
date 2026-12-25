@@ -94,7 +94,7 @@ export function listWeekly(): Weekly[] {
 
 export function getWeekly(start: string): Weekly | null {
   try {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return null;
+    if (!isWeekSlug(start)) return null;
     const f = fileFor(start);
     return fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, "utf-8")) as Weekly) : null;
   } catch {
@@ -192,7 +192,13 @@ MATERIAL:
 ${lines.join("\n")}`;
 }
 
+/** A slug is only ever a Monday in YYYY-MM-DD form; anything else never reaches the file system. */
+export function isWeekSlug(start: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(start) && weekStart(start) === start;
+}
+
 async function generate(start: string): Promise<Weekly> {
+  if (!isWeekSlug(start)) throw new Error(`not a week start: ${start}`);
   const briefs = briefsOfWeek(start);
   if (briefs.length < 3) throw new Error(`only ${briefs.length} briefs in the week of ${start}`);
   const end = addDays(start, 6);

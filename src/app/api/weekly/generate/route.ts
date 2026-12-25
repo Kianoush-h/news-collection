@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ensureStarted } from "@/lib/db";
-import { ensureWeekly, missingWeeks } from "@/lib/weekly";
+import { ensureWeekly, missingWeeks, isWeekSlug } from "@/lib/weekly";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
   const week = url.searchParams.get("week") ?? undefined;
+  if (week && !isWeekSlug(week)) {
+    return NextResponse.json({ error: "week must be a Monday as YYYY-MM-DD" }, { status: 400 });
+  }
   const all = url.searchParams.get("all") === "1";
   const written: string[] = [];
   if (week) {

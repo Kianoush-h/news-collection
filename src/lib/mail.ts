@@ -188,7 +188,7 @@ export async function sendWeeklyToSubscribers(w: Weekly): Promise<{ sent: number
       sent++;
     } catch (e) {
       failed++;
-      console.error(`[Mail] weekly to ${s.email} failed:`, e instanceof Error ? e.message : e);
+      console.error(`[Mail] weekly send failed (subscriber ${sent + failed} of ${subs.length}):`, e instanceof Error ? e.name : "error");
     }
   }
   console.log(`[Mail] weekly ${w.start}: ${sent} sent, ${failed} failed`);
