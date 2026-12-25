@@ -1,5 +1,5 @@
 import { buildOgImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image-builder";
-import { articles, getArticle } from "@/lib/articles";
+import { articlesAll as articles, getArticle } from "@/lib/articles";
 
 export const alt = "Crisis Watch article";
 export const size = OG_SIZE;

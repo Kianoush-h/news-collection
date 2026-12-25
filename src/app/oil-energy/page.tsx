@@ -44,6 +44,12 @@ export default function OilEnergyPage() {
   return (
     <div className="space-y-6 animate-slide-in">
       <Breadcrumbs items={[{ name: "Oil & Energy", href: "/oil-energy" }]} />
+      <div className="glass-card px-5 py-3 text-sm flex flex-wrap items-center gap-x-6 gap-y-1">
+        <span className="text-muted">In one page:</span>
+        <Link href="/oil-price-today" className="text-accent-blue hover:underline">Brent and WTI price today →</Link>
+        <Link href="/gas-prices-today" className="text-accent-blue hover:underline">Gas prices today by state →</Link>
+        <Link href="/weekly" className="text-accent-blue hover:underline">The week in oil →</Link>
+      </div>
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight">

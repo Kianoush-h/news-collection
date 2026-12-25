@@ -178,7 +178,10 @@ export default function ImpactPage() {
         <div className="glass-card overflow-hidden">
           <div className="px-5 py-4 border-b border-card-border">
             <h3 className="text-sm font-bold">Gas Prices by State</h3>
-            <p className="text-[11px] text-muted mt-0.5">Top 10 highest prices</p>
+            <p className="text-[11px] text-muted mt-0.5">
+              Top 10 highest, estimated from RBOB futures and state taxes.{" "}
+              <Link href="/gas-prices-today" className="text-accent-blue hover:underline">Today&apos;s page with the method →</Link>
+            </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

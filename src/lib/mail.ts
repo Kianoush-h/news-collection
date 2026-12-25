@@ -2,6 +2,7 @@ import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { listSubscribers } from "./subscribers";
 import { escapeHtml as esc } from "./page";
 import type { Brief } from "./brief";
+import type { Weekly } from "./weekly";
 
 /**
  * Email through SES: the confirmation link when someone subscribes, and the
@@ -143,5 +144,53 @@ export async function sendBriefToSubscribers(b: Brief): Promise<{ sent: number; 
     }
   }
   console.log(`[Mail] brief ${b.date}: sent ${sent}, failed ${failed}`);
+  return { sent, failed };
+}
+
+
+/** The weekly recap is sent as a brief-shaped email: same shell, same unsubscribe link. */
+export async function sendWeeklyToSubscribers(w: Weekly): Promise<{ sent: number; failed: number }> {
+  const asBrief: Brief = {
+    date: w.start,
+    dateLabel: `Week of ${w.label}`,
+    title: w.title,
+    summary: w.summary,
+    keyPoints: w.keyPoints,
+    sections: w.sections,
+    sources: [],
+    readingTime: w.readingTime,
+    generatedAt: w.generatedAt,
+    model: w.model,
+  };
+  const subs = listSubscribers();
+  if (subs.length === 0) return { sent: 0, failed: 0 };
+  let sent = 0;
+  let failed = 0;
+  for (const s of subs) {
+    const unsub = `${SITE}/api/unsubscribe?t=${s.token}`;
+    try {
+      await ses().send(
+        new SendEmailCommand({
+          FromEmailAddress: FROM,
+          Destination: { ToAddresses: [s.email] },
+          ReplyToAddresses: ["contact@crisiswatch.ca"],
+          Content: {
+            Simple: {
+              Subject: { Data: `Weekly recap, ${w.label}: ${w.title}`, Charset: "UTF-8" },
+              Body: {
+                Html: { Data: briefHtml(asBrief, unsub).replace(`${SITE}/brief/${w.start}`, `${SITE}/weekly/${w.start}`), Charset: "UTF-8" },
+                Text: { Data: briefText(asBrief, unsub).replace(`${SITE}/brief/${w.start}`, `${SITE}/weekly/${w.start}`), Charset: "UTF-8" },
+              },
+            },
+          },
+        }),
+      );
+      sent++;
+    } catch (e) {
+      failed++;
+      console.error(`[Mail] weekly to ${s.email} failed:`, e instanceof Error ? e.message : e);
+    }
+  }
+  console.log(`[Mail] weekly ${w.start}: ${sent} sent, ${failed} failed`);
   return { sent, failed };
 }

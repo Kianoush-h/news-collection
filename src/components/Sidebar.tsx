@@ -78,6 +78,13 @@ const navItems = [
     gradient: "from-red-500 to-orange-400",
   },
   {
+    href: "/weekly",
+    label: "Weekly Recap",
+    icon: IconBlog,
+    description: "Every Monday",
+    gradient: "from-red-500 to-orange-400",
+  },
+  {
     href: "/about",
     label: "About",
     icon: IconInfo,

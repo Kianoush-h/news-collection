@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
-import { articles } from "@/lib/articles";
+import { articlesAll as articles } from "@/lib/articles";
 import { listBriefs } from "@/lib/brief";
+import { listWeekly } from "@/lib/weekly";
 
 // Briefs are added daily, so the sitemap is built per request.
 export const dynamic = "force-dynamic";
@@ -59,6 +60,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/weekly`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/oil-price-today`,
+      lastModified: now,
+      changeFrequency: "hourly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/gas-prices-today`,
+      lastModified: now,
+      changeFrequency: "hourly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/about`,
       lastModified: now,
       changeFrequency: "monthly",
@@ -97,6 +116,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const weeklyPages: MetadataRoute.Sitemap = listWeekly().map((w) => ({
+    url: `${baseUrl}/weekly/${w.start}`,
+    lastModified: new Date(w.generatedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   const briefPages: MetadataRoute.Sitemap = listBriefs().map((b) => ({
     url: `${baseUrl}/brief/${b.date}`,
     lastModified: new Date(b.generatedAt),
@@ -104,5 +130,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...dashboards, ...briefPages, ...articlePages];
+  return [...dashboards, ...briefPages, ...articlePages, ...weeklyPages];
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { articles, getArticle } from "@/lib/articles";
+import { articlesAll as articles, getArticle } from "@/lib/articles";
 import { alternates, openGraph, twitter, SITE_URL } from "@/lib/seo";
 import Breadcrumbs from "@/components/Breadcrumbs";
 

@@ -9,7 +9,7 @@ import ShareButton from "@/components/ShareButton";
 import { useLiveData, useFetchOnce } from "@/hooks/useLiveData";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { articles } from "@/lib/articles";
+import { articlesAll as articles } from "@/lib/articles";
 
 interface PricesData {
   oil: { brent: { price: number; change: number; changePct: number }; wti: { price: number } };
@@ -139,6 +139,7 @@ export default function Home() {
           value={meta?.straitStatus.status ?? "—"}
           change={meta ? `Day ${meta.dayOfBlockade} of blockade` : ""}
           changeType="up"
+          subtext="Model: oil premium + shipping news"
           icon={<IconBlock className="w-4 h-4" />}
           accentColor="red"
         />
@@ -225,7 +226,7 @@ export default function Home() {
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {articles.map((a) => (
+          {articles.slice(0, 6).map((a) => (
             <Link
               key={a.slug}
               href={`/blog/${a.slug}`}

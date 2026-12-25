@@ -4,7 +4,7 @@ import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useLiveData } from "@/hooks/useLiveData";
 import ShareButton, { ShareRow } from "@/components/ShareButton";
-import { articles } from "@/lib/articles";
+import { articlesAll as articles } from "@/lib/articles";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 // Cached snapshot — getClientTime MUST return the same value across calls

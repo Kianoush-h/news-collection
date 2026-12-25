@@ -111,8 +111,10 @@ export default function HormuzPage() {
             </span>
           </div>
           <p className="text-sm text-foreground/70 leading-relaxed">
-            IRGC Navy has deployed mines, fast-attack boats, and anti-ship missiles.
-            Commercial shipping insurance suspended for the region.
+            The status is a model, not vessel tracking: half the score is the Brent premium over a $75 baseline,
+            half is the share of the last 36 hours of conflict coverage that is about tankers, the Strait and the
+            blockade. Below 30 reads OPEN, 30 to 70 RESTRICTED, above 70 CLOSED. See the{" "}
+            <Link href="/about" className="text-accent-blue hover:underline">methodology</Link>.
           </p>
         </div>
       </div>

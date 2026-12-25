@@ -491,7 +491,268 @@ export const articles: Article[] = [
   },
 ];
 
-export const articlesBySlug = new Map(articles.map((a) => [a.slug, a]));
+
+export const newArticles: Article[] = [
+  {
+    slug: "brent-vs-wti-gulf-crisis",
+    title: "Brent vs WTI: Why the Two Oil Benchmarks Split During a Gulf Crisis",
+    description:
+      "Brent and WTI usually move together. When the Strait of Hormuz is at risk they pull apart. What each benchmark measures, why the gap opens, and what it tells you.",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    readingTime: "6 min read",
+    category: "Explainer",
+    keywords: ["Brent vs WTI", "Brent WTI spread", "oil benchmarks", "WTI Cushing", "Brent crude explained", "Iran war oil price"],
+    body: () => (
+      <>
+        <p>
+          Two numbers lead every oil headline: Brent and WTI. Most of the time they move almost in step, with
+          Brent a few dollars higher. During a Gulf crisis they separate, and the size of the gap is itself a
+          piece of information. This explainer covers what each one measures, why the spread opens when the
+          Strait of Hormuz is threatened, and how to read it on the{" "}
+          {dl("/oil-price-today", "oil price today")} page.
+        </p>
+
+        <h2>What Brent measures</h2>
+        <p>
+          Brent is the price of light, sweet crude oil loaded from fields in the North Sea. It matters far
+          beyond the North Sea because it is the reference price for roughly two thirds of the world&apos;s
+          internationally traded crude. Gulf producers price their export grades off Brent-linked markers, so
+          a tanker leaving Saudi Arabia, Iraq or the UAE is in effect sold at &ldquo;Brent plus or minus a
+          differential.&rdquo; Brent is a seaborne price, and that is the key to everything below.
+        </p>
+
+        <h2>What WTI measures</h2>
+        <p>
+          West Texas Intermediate is priced at Cushing, Oklahoma, a tank farm and pipeline hub several hundred
+          miles from the coast. It is the benchmark for US domestic crude and the contract most US producers
+          hedge against. Because it is inland, a barrel of WTI has to travel by pipeline to the Gulf Coast
+          before it can be loaded on a ship and sold abroad. That transport cost, and the capacity limits of
+          those pipelines, keep WTI loosely tethered to the world market rather than locked to it.
+        </p>
+
+        <h2>Why the gap opens in a Gulf crisis</h2>
+        <p>
+          When tankers cannot leave the Persian Gulf, the barrels that disappear are seaborne barrels. Refiners
+          in Asia and Europe that were expecting Gulf cargoes bid for whatever is still afloat: North Sea,
+          West African, American exports. Brent, the price of seaborne crude, rises first and most.
+        </p>
+        <p>
+          WTI rises too, because US exporters sell every barrel they can get to the coast. But US export
+          terminals and the pipelines feeding them have a ceiling. Once they are full, extra US crude has
+          nowhere to go but domestic storage, and the inland price stops keeping up. The Brent-WTI spread
+          widens from its usual few dollars to ten or more. In plain terms: the gap measures how much more the
+          world is willing to pay for a barrel that is already on the water than for one stuck inland.
+        </p>
+
+        <h2>Reading the spread</h2>
+        <ul>
+          <li>
+            <strong>Spread widening while both rise:</strong> the seaborne market is under more stress than the
+            US market. Typical of a Strait disruption.
+          </li>
+          <li>
+            <strong>Spread narrowing while both rise:</strong> the shock is reaching the US too, usually because
+            exports have surged and Cushing stocks are draining.
+          </li>
+          <li>
+            <strong>Spread narrowing while both fall:</strong> the risk premium is coming out of seaborne crude.
+            Often the first sign that markets believe a reopening or a ceasefire.
+          </li>
+        </ul>
+
+        <h2>What it means for the pump</h2>
+        <p>
+          US gasoline follows WTI less than people assume. Coastal refineries buy crude at prices tied to the
+          seaborne market, and gasoline itself is traded internationally, so the pump tracks Brent and the
+          RBOB gasoline futures contract more closely than it tracks Cushing. That is why the{" "}
+          {dl("/gas-prices-today", "gas price estimates")} on this site are built from RBOB rather than from
+          WTI.
+        </p>
+
+        <h2>Where to watch it</h2>
+        <p>
+          The {dl("/oil-price-today", "oil price today")} page shows both benchmarks, the spread between them,
+          and the week and month moves. The {dl("/hormuz", "Strait of Hormuz tracker")} shows the modelled
+          disruption level that drives the seaborne premium.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: "cape-of-good-hope-tanker-reroute",
+    title: "The Cape of Good Hope Detour: What Rerouting Tankers Around Africa Costs",
+    description:
+      "When the Strait of Hormuz or the Red Sea is unsafe, tankers sail around Africa. How many extra miles and days that adds, what it costs per voyage, and why it tightens oil supply even before any barrel is lost.",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    readingTime: "6 min read",
+    category: "Explainer",
+    keywords: ["Cape of Good Hope reroute", "tanker reroute Africa", "Suez Canal alternative", "shipping delay oil", "Red Sea shipping", "Strait of Hormuz shipping"],
+    body: () => (
+      <>
+        <p>
+          Every Gulf crisis produces the same map: tanker tracks bending south around the tip of Africa instead
+          of running through the Red Sea and the Suez Canal. The detour is the shipping industry&apos;s standard
+          answer to an unsafe chokepoint, and it has effects on oil prices that start long before any cargo is
+          actually lost. This explainer puts numbers on it. The live reroute count is on the{" "}
+          {dl("/hormuz", "Strait of Hormuz tracker")}.
+        </p>
+
+        <h2>The two routes</h2>
+        <p>
+          A tanker loaded in the Gulf bound for Europe normally exits the Strait of Hormuz, crosses the Arabian
+          Sea, enters the Red Sea through the Bab el-Mandeb strait, and transits the Suez Canal into the
+          Mediterranean. From the Saudi terminal at Ras Tanura to Rotterdam that is roughly 6,400 nautical
+          miles. The alternative keeps the ship in the Indian Ocean, rounds the Cape of Good Hope, and climbs
+          the Atlantic: about 11,300 nautical miles for the same pair of ports.
+        </p>
+        <p>
+          For cargoes bound for the US Gulf Coast the difference is smaller, because the Cape route is closer to
+          the direct line anyway. For cargoes bound for Asia the Cape does not come into it at all: those ships
+          head east out of the Gulf and the only chokepoint that matters is Hormuz itself.
+        </p>
+
+        <h2>What the detour costs</h2>
+        <ul>
+          <li>
+            <strong>Time:</strong> a very large crude carrier makes about 12 to 13 knots loaded. The extra
+            4,900 miles to Europe is roughly 10 to 14 days each way.
+          </li>
+          <li>
+            <strong>Fuel:</strong> a loaded VLCC burns in the region of 60 to 80 tonnes of fuel a day. Two
+            extra weeks is several hundred tonnes of bunker fuel per leg, at whatever the crisis has done to
+            fuel prices.
+          </li>
+          <li>
+            <strong>Charter hire:</strong> the ship is tied up for two extra weeks, so the owner charges for
+            them. In a tight tanker market the daily rate can triple, and the detour is paid at the crisis
+            rate.
+          </li>
+          <li>
+            <strong>Canal fees avoided:</strong> a Suez transit for a large tanker costs several hundred
+            thousand dollars, which offsets some of the fuel bill. It rarely offsets the time.
+          </li>
+        </ul>
+
+        <h2>Why it tightens supply without losing a barrel</h2>
+        <p>
+          The least obvious effect is the most important one. Oil at sea is oil that has not arrived. If every
+          Europe-bound cargo takes two weeks longer, the same fleet delivers fewer cargoes per month, and
+          refiners draw down their tanks while they wait. That is a supply cut in everything but name, and
+          prices react to it even when every tanker eventually arrives safely. It also soaks up ships: a
+          vessel on a longer voyage is not available for the next one, so freight rates rise for everyone,
+          including routes that have nothing to do with the Gulf.
+        </p>
+
+        <h2>Who decides to reroute</h2>
+        <p>
+          Not governments. The decision sits with the ship&apos;s owner, the charterer and above all the
+          insurer. When war-risk underwriters withdraw cover for a region, or price it so high that the voyage
+          no longer pays, ships go around. Our explainer on{" "}
+          {dl("/blog/tanker-war-risk-insurance", "tanker war-risk insurance")} covers how that pricing works.
+        </p>
+
+        <h2>Reading the numbers on this site</h2>
+        <p>
+          The &ldquo;ships rerouted&rdquo; and &ldquo;average delay&rdquo; figures on the Strait tracker are
+          modelled from the oil price premium and the share of shipping headlines, not read from individual
+          vessel tracks, and the methodology page explains the formula. Treat them as a gauge of how much of
+          the fleet is likely avoiding the Gulf, not as a count of named ships.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: "tanker-war-risk-insurance",
+    title: "Tanker War-Risk Insurance: How a Gulf Crisis Prices Itself Into Every Cargo",
+    description:
+      "Ships do not stop sailing because a strait is dangerous. They stop when the insurance says so. How war-risk cover works, how fast premiums move in a crisis, and why the London insurance market can close a waterway without a single shot.",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    readingTime: "7 min read",
+    category: "Explainer",
+    keywords: ["war risk insurance tankers", "marine war risk premium", "Lloyd's listed areas", "Strait of Hormuz insurance", "tanker insurance crisis", "shipping insurance Gulf"],
+    body: () => (
+      <>
+        <p>
+          The most powerful actor in a Gulf shipping crisis is not a navy. It is a committee of underwriters in
+          London. When they decide a stretch of water is too dangerous to cover at a normal price, ships
+          stop going there, whether or not anything has been fired at them. This explainer sets out how
+          war-risk insurance works, what happens to premiums in a crisis, and why the insurance market can
+          effectively close a strait that is physically open. The current modelled status is on the{" "}
+          {dl("/hormuz", "Strait of Hormuz tracker")}.
+        </p>
+
+        <h2>Three policies on every ship</h2>
+        <p>
+          A merchant ship carries three main covers. Hull and machinery insures the vessel itself. Protection
+          and indemnity, arranged through mutual clubs owned by shipowners, covers liability to crew, cargo
+          and third parties. Both of them exclude war. War risk is a separate policy, and it is the one that
+          responds to missiles, mines, drones and seizure.
+        </p>
+
+        <h2>Listed areas and breach calls</h2>
+        <p>
+          War-risk cover is written for the world except a list of excluded regions, maintained in London and
+          known as the listed areas. The Persian Gulf and the Red Sea have been on the list for years. A ship
+          can still enter a listed area, but the owner has to notify the insurer and pay an additional
+          premium for the transit, usually quoted as a percentage of the hull value for each seven-day
+          period in the zone.
+        </p>
+        <p>
+          That percentage is where the crisis shows up. In calm periods it is a small fraction of one percent.
+          After an attack it can jump tenfold within days, and in a sustained crisis it can reach a level
+          where a single Gulf transit costs the owner as much as several weeks of earnings. At that point the
+          sums no longer work, and the ship goes elsewhere or waits.
+        </p>
+
+        <h2>Why it moves faster than the news</h2>
+        <p>
+          Underwriters price on information from their own networks of ship managers, security firms and naval
+          liaison officers, and they act before the story reaches the public feed. A withdrawal of cover for
+          a region, or a sharp premium increase, is often the first observable signal that something has
+          changed. Shipowners feel it through a cancelled sailing or a repriced charter long before a
+          headline explains why.
+        </p>
+
+        <h2>How insurance closes a strait</h2>
+        <p>
+          A blockade in the military sense requires ships and enforcement. A blockade in the commercial sense
+          only requires that transit becomes uneconomic. When premiums are high enough, or cover is withdrawn,
+          charterers refuse the route, owners decline the fixture, and banks that finance the cargo will not
+          release funds for an uninsured voyage. Traffic falls without anyone being stopped. This is why
+          incidents that cause little physical damage can still send oil prices sharply higher: the
+          insurance reaction, not the damage, sets the price.
+        </p>
+
+        <h2>Who pays</h2>
+        <p>
+          The additional premium is passed through the chain. The owner charges the charterer, the charterer
+          builds it into the freight, the refiner pays it in the landed cost of crude, and the consumer sees
+          it in the price of fuel. On a large crude cargo a crisis-level premium can add several dollars a
+          barrel, which is one reason Brent carries a risk premium during a Gulf crisis even on days when
+          supply is physically unaffected.
+          See {dl("/blog/brent-vs-wti-gulf-crisis", "why Brent and WTI split")} for how that premium shows up
+          in the benchmarks.
+        </p>
+
+        <h2>Reading it on this site</h2>
+        <p>
+          The &ldquo;insurance risk level&rdquo; on the dashboards is a label derived from the modelled disruption
+          score, not a quote from the market; war-risk rates are negotiated privately and are not published in
+          real time. The explainer on the{" "}
+          {dl("/blog/cape-of-good-hope-tanker-reroute", "Cape of Good Hope detour")} covers what owners do once
+          the premium makes the Gulf route unattractive.
+        </p>
+      </>
+    ),
+  },
+];
+
+export const articlesAll: Article[] = [...newArticles, ...articles];
+
+export const articlesBySlug = new Map(articlesAll.map((a) => [a.slug, a]));
 
 export function getArticle(slug: string): Article | undefined {
   return articlesBySlug.get(slug);

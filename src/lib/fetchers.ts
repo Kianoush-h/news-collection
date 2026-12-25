@@ -632,10 +632,15 @@ export function computeGasByState(rbobPrice: number) {
 
 // ─── Shipping & Strait Estimates (derived from oil price) ────────────
 
-export function estimateShippingDisruption(brentPrice: number) {
-  // Normal Brent baseline ~$75. Higher price = more disruption.
-  const priceRatio = Math.max(0, (brentPrice - 75) / 75);
-  const disruptionLevel = Math.min(1, priceRatio); // 0 to 1
+/**
+ * A model, not vessel tracking: half of the score is the Brent premium over a
+ * $75 baseline, half is how much of the last 36 hours of conflict coverage is
+ * about tankers, the Strait and the blockade. Both inputs are shown on the site.
+ */
+export function estimateShippingDisruption(brentPrice: number, shippingShare = 0) {
+  const priceRatio = Math.min(1, Math.max(0, (brentPrice - 75) / 75));
+  const newsRatio = Math.min(1, Math.max(0, shippingShare) * 2);
+  const disruptionLevel = Math.min(1, 0.5 * priceRatio + 0.5 * newsRatio); // 0 to 1
 
   const oilFlow = Math.max(0.3, 21 - disruptionLevel * 20.7);
   const shipsRerouted = Math.round(disruptionLevel * 85);

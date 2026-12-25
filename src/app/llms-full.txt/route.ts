@@ -1,6 +1,7 @@
-import { articles } from "@/lib/articles";
+import { articlesAll as articles } from "@/lib/articles";
 import { articleMarkdown } from "@/lib/articles-markdown";
 import { briefMarkdown, listBriefs } from "@/lib/brief";
+import { weeklyMarkdown, listWeekly } from "@/lib/weekly";
 
 const baseUrl = "https://www.crisiswatch.ca";
 
@@ -32,6 +33,19 @@ export async function GET() {
     out.push("");
     for (const b of briefs) {
       out.push(briefMarkdown(b));
+      out.push("---");
+      out.push("");
+    }
+  }
+
+  const weeks = listWeekly().slice(0, 12);
+  if (weeks.length) {
+    out.push(`# Weekly recaps (most recent ${weeks.length})`);
+    out.push("");
+    out.push(`> One recap per completed week, written on Monday from the week's daily briefs and price moves. Index: ${baseUrl}/weekly`);
+    out.push("");
+    for (const w of weeks) {
+      out.push(weeklyMarkdown(w));
       out.push("---");
       out.push("");
     }

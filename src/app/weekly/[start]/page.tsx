@@ -1,0 +1,176 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import SubscribeBox from "@/components/SubscribeBox";
+import { ensureStarted } from "@/lib/db";
+import { getWeekly, listWeekly, type WeeklyPrice } from "@/lib/weekly";
+import { alternates, openGraph, twitter, SITE_URL } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ start: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { start } = await params;
+  const w = getWeekly(start);
+  if (!w) return { title: "Recap not found" };
+  const path = `/weekly/${w.start}`;
+  const title = `${w.title} — Week of ${w.label}`;
+  const desc = w.summary.length > 155 ? w.summary.slice(0, 152).trimEnd() + "…" : w.summary;
+  return {
+    title,
+    description: desc,
+    alternates: alternates(path),
+    openGraph: {
+      ...openGraph({ title: w.title, description: desc, path, type: "article", imagePath: "/opengraph-image" }),
+      type: "article",
+      publishedTime: w.generatedAt,
+      modifiedTime: w.generatedAt,
+      authors: [`${SITE_URL}/about`],
+    },
+    twitter: twitter({ title: w.title, description: desc }),
+  };
+}
+
+function PriceCell({ name, p, unit = "$" }: { name: string; p: WeeklyPrice | null; unit?: string }) {
+  if (!p) return null;
+  const up = p.pct >= 0;
+  return (
+    <div className="rounded-xl border border-card-border bg-card-bg px-4 py-3">
+      <div className="text-[10px] uppercase tracking-widest text-muted">{name}</div>
+      <div className="mt-1 text-sm font-mono tabular-nums">
+        {unit}{p.start.toFixed(2)} <span className="text-muted">to</span> {unit}{p.end.toFixed(2)}
+      </div>
+      <div className={`text-xs font-semibold tabular-nums ${up ? "text-accent-red" : "text-accent-green"}`}>
+        {up ? "+" : ""}{p.pct.toFixed(1)}% over the week
+      </div>
+    </div>
+  );
+}
+
+export default async function WeeklyPage({ params }: PageProps) {
+  ensureStarted();
+  const { start } = await params;
+  const w = getWeekly(start);
+  if (!w) notFound();
+
+  const all = listWeekly();
+  const idx = all.findIndex((x) => x.start === w.start);
+  const newer = idx > 0 ? all[idx - 1] : null;
+  const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
+  const url = `${SITE_URL}/weekly/${w.start}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: w.title,
+    description: w.summary,
+    datePublished: w.generatedAt,
+    dateModified: w.generatedAt,
+    author: { "@type": "Organization", name: "Crisis Watch", url: `${SITE_URL}/about` },
+    publisher: { "@type": "Organization", name: "Crisis Watch", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon` } },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    url,
+    articleSection: "Weekly recap",
+    isBasedOn: w.days.map((d) => `${SITE_URL}/brief/${d.date}`),
+  };
+
+  return (
+    <article className="max-w-3xl mx-auto px-4 py-8 animate-slide-in">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+
+      <div className="mb-6">
+        <Breadcrumbs items={[{ name: "Weekly Recap", href: "/weekly" }, { name: w.label, href: `/weekly/${w.start}` }]} />
+      </div>
+
+      <header className="space-y-4 mb-8">
+        <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-widest text-muted font-semibold">
+          <span className="px-2 py-0.5 rounded-full bg-accent-amber/10 text-accent-amber">Weekly recap</span>
+          <span>·</span>
+          <span>{w.label}</span>
+          <span>·</span>
+          <span>Days {w.days[0]?.day} to {w.days[w.days.length - 1]?.day}</span>
+          <span>·</span>
+          <span>{w.readingTime}</span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">{w.title}</h1>
+        <p className="text-base text-muted-light leading-relaxed">{w.summary}</p>
+      </header>
+
+      <section className="mb-8 rounded-2xl border border-card-border bg-card-bg p-5">
+        <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">Key points</h2>
+        <ul className="mt-3 space-y-2 text-[15px] text-foreground/90">
+          {w.keyPoints.map((k) => (
+            <li key={k} className="flex gap-3">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-blue" />
+              <span>{k}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {(w.brent || w.wti || w.gasoline) && (
+        <section className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <PriceCell name="Brent crude" p={w.brent} />
+          <PriceCell name="WTI crude" p={w.wti} />
+          <PriceCell name="RBOB gasoline" p={w.gasoline} />
+        </section>
+      )}
+
+      <div className="prose-article space-y-5 text-[15px] leading-relaxed text-foreground/85">
+        {w.sections.map((s) => (
+          <section key={s.heading} className="space-y-3">
+            <h2 className="text-lg font-bold tracking-tight text-foreground">{s.heading}</h2>
+            {s.paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+
+      <section className="mt-10 rounded-2xl border border-card-border bg-card-bg p-5">
+        <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">The week&apos;s daily briefs</h2>
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {w.days.map((d) => (
+            <li key={d.date} className="flex gap-3">
+              <span className="w-32 shrink-0 text-xs text-muted tabular-nums">{d.dateLabel}</span>
+              <Link href={`/brief/${d.date}`} className="text-accent-blue hover:underline leading-snug">
+                {d.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[11px] leading-snug text-muted">
+          This recap is generated automatically from the briefs above and the price histories on this site, then published without manual editing.
+        </p>
+      </section>
+
+      <div className="mt-10">
+        <SubscribeBox source={`weekly-${w.start}`} compact />
+      </div>
+
+      <nav className="mt-8 flex items-center justify-between text-sm">
+        {older ? (
+          <Link href={`/weekly/${older.start}`} className="text-accent-blue hover:underline">
+            ← {older.label}
+          </Link>
+        ) : (
+          <span />
+        )}
+        <Link href="/weekly" className="text-muted-light hover:text-foreground">
+          All weeks
+        </Link>
+        {newer ? (
+          <Link href={`/weekly/${newer.start}`} className="text-accent-blue hover:underline">
+            {newer.label} →
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </article>
+  );
+}

@@ -1,6 +1,7 @@
 import { dbGet, ensureStarted } from "@/lib/db";
-import { articles } from "@/lib/articles";
+import { articlesAll as articles } from "@/lib/articles";
 import { listBriefs } from "@/lib/brief";
+import { listWeekly } from "@/lib/weekly";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,18 @@ export async function GET() {
       <pubDate>${rfc822(b.generatedAt)}</pubDate>
       <category>Daily brief</category>
       <description>${escape(b.summary)}</description>
+    </item>`);
+  }
+
+  for (const w of listWeekly().slice(0, 12)) {
+    const url = `${baseUrl}/weekly/${w.start}`;
+    items.push(`    <item>
+      <title>${escape(`Weekly recap, ${w.label}: ${w.title}`)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <pubDate>${rfc822(w.generatedAt)}</pubDate>
+      <category>Weekly recap</category>
+      <description>${escape(w.summary)}</description>
     </item>`);
   }
 

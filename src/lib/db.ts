@@ -140,7 +140,9 @@ async function refreshAll(): Promise<void> {
 
     dbSet("derived:brentPrice", brentPrice);
     dbSet("derived:gasByState", computeGasByState(rbobPrice));
-    dbSet("derived:shipping", estimateShippingDisruption(brentPrice));
+    const metricsForShare = news?.metrics && news.metrics.totalArticles > 0 ? news.metrics : dbGet<{ shippingDisruption: number; totalArticles: number }>("derived:metrics");
+    const shippingShare = metricsForShare && metricsForShare.totalArticles > 0 ? metricsForShare.shippingDisruption / metricsForShare.totalArticles : 0;
+    dbSet("derived:shipping", estimateShippingDisruption(brentPrice, shippingShare));
     dbSet("derived:vix", vixPrice);
     dbSet("derived:consumerConfidence",
       Math.round(Math.max(40, Math.min(105, 120 - vixPrice * 2)) * 10) / 10
@@ -159,6 +161,9 @@ async function refreshAll(): Promise<void> {
     import("./brief")
       .then((m) => m.ensureTodaysBrief())
       .catch((e) => console.error("[DB] brief hook failed:", e instanceof Error ? e.message : e));
+    import("./weekly")
+      .then((m) => m.ensureWeekly())
+      .catch((e) => console.error("[DB] weekly hook failed:", e instanceof Error ? e.message : e));
 
     const elapsed = ((Date.now() - start) / 1000).toFixed(1);
     console.log(

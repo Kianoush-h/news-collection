@@ -1,5 +1,6 @@
-import { articles } from "@/lib/articles";
+import { articlesAll as articles } from "@/lib/articles";
 import { listBriefs } from "@/lib/brief";
+import { listWeekly } from "@/lib/weekly";
 
 const baseUrl = "https://www.crisiswatch.ca";
 
@@ -41,7 +42,13 @@ export async function GET() {
     `- [Oil & Energy](${baseUrl}/oil-energy): Brent, WTI, RBOB gasoline, natural gas, gold, defense and integrated-energy equities.`,
   );
   lines.push(
-    `- [Live blog](${baseUrl}/blog): Auto-updating headline feed from GDELT plus permanent explainer articles.`,
+    `- [Oil price today](${baseUrl}/oil-price-today): Brent and WTI right now, the week and the month, the 60-day charts, and what moved oil, from the morning brief.`,
+  );
+  lines.push(
+    `- [Gas prices today](${baseUrl}/gas-prices-today): Estimated pump prices for the ten most expensive US states, from live RBOB futures plus state taxes; method on the page.`,
+  );
+  lines.push(
+    `- [Live blog](${baseUrl}/blog): Auto-updating headline feed from Google News, BBC, Al Jazeera and GDELT plus permanent explainer articles.`,
   );
   lines.push("");
 
@@ -52,6 +59,14 @@ export async function GET() {
   );
   for (const b of listBriefs().slice(0, 7)) {
     lines.push(`- [${b.dateLabel}: ${b.title}](${baseUrl}/brief/${b.date}): ${b.summary}`);
+  }
+  lines.push("");
+
+  lines.push(`## Weekly recap (every Monday)`);
+  lines.push("");
+  lines.push(`- [All weeks](${baseUrl}/weekly): one article per completed week, written from that week's daily briefs and the price moves.`);
+  for (const w of listWeekly().slice(0, 4)) {
+    lines.push(`- [${w.label}: ${w.title}](${baseUrl}/weekly/${w.start}): ${w.summary}`);
   }
   lines.push("");
 

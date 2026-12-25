@@ -203,7 +203,7 @@ ${lines.join("\n")}`;
 
 // ─── The model call ──────────────────────────────────────────────────
 
-interface ModelOut {
+export interface ModelOut {
   title: string;
   summary: string;
   keyPoints: string[];
@@ -211,7 +211,7 @@ interface ModelOut {
   usedHeadlines?: number[];
 }
 
-async function askModel(prompt: string): Promise<ModelOut> {
+export async function askModel(prompt: string): Promise<ModelOut> {
   const key = process.env.FAL_KEY;
   if (!key) throw new Error("FAL_KEY is not set");
   const res = await fetch(FAL_URL, {
