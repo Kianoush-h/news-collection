@@ -54,7 +54,7 @@ export default function TimelinePage() {
 
   return (
     <div className="space-y-6 animate-slide-in">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ name: "Timeline", href: "/timeline" }]} />
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-accent-red mb-2">Timeline</p>
