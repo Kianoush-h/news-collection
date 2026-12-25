@@ -6,7 +6,14 @@ import LiveChart from "@/components/LiveChart";
 import { IconOil, IconShip, IconAnchor, IconClock } from "@/components/Icons";
 import { useLiveData, useFetchOnce } from "@/hooks/useLiveData";
 import ShareButton from "@/components/ShareButton";
-import HormuzMap from "@/components/HormuzMap";
+import dynamic from "next/dynamic";
+
+const HormuzMap = dynamic(() => import("@/components/HormuzMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[560px] glass-card flex items-center justify-center text-muted text-sm">Loading map...</div>
+  ),
+});
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 const hormuzPlaceJsonLd = {

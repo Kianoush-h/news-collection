@@ -164,12 +164,15 @@ export default function AboutPage() {
                 <td className="py-2">Hourly</td>
               </tr>
               <tr>
-                <td className="py-2 pr-4">MarineTraffic / AIS</td>
+                <td className="py-2 pr-4">Strait status model</td>
                 <td className="py-2 pr-4">
-                  Vessel positions and rerouting patterns near the Strait of
-                  Hormuz
+                  Half the Brent premium over a $75 baseline, half the share of
+                  the last 36 hours of conflict coverage about tankers, the
+                  Strait and the blockade; OPEN below 30, RESTRICTED 30 to 70,
+                  CLOSED above 70. Live vessel positions are linked out to
+                  MarineTraffic, not embedded.
                 </td>
-                <td className="py-2">Continuous</td>
+                <td className="py-2">Every 5 min</td>
               </tr>
             </tbody>
           </table>

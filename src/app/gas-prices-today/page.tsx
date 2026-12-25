@@ -46,8 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const top = states[0];
   const title = `US Gas Prices Today by State (${dateLabel(today)})`;
   const description = top
-    ? `Estimated pump prices today for the ten most expensive US states, led by ${top.state} at ${fmt(top.price)} a gallon, built from the live RBOB gasoline futures price (${fmt(prices?.gasoline?.price)}) plus each state's fuel taxes. Updated every 5 minutes.`
-    : "Estimated US pump prices today by state, built from the live RBOB gasoline futures price plus each state's fuel taxes. Updated every 5 minutes.";
+    ? `Estimated pump prices today in the ten most expensive US states, led by ${top.state} at ${fmt(top.price)} a gallon, from live RBOB futures (${fmt(prices?.gasoline?.price)}) plus state taxes.`
+    : "Estimated US pump prices today by state, from the live RBOB gasoline futures price plus each state's fuel taxes. Updated every 5 minutes.";
   return {
     title,
     description,

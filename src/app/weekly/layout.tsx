@@ -3,7 +3,7 @@ import { alternates, openGraph, twitter } from "@/lib/seo";
 
 const title = "Weekly Recap — The Iran-US Conflict, Week by Week";
 const description =
-  "One article per week on the Iran-US conflict: how the week unfolded, the oil and gas moves, the Strait of Hormuz, and what the week ahead holds. Built from the daily briefs.";
+  "One article per week on the Iran-US conflict: how the week unfolded, the oil and gas moves, the Strait of Hormuz and the week ahead. Built from the daily briefs.";
 
 export const metadata: Metadata = {
   title,
