@@ -1,5 +1,6 @@
 import YahooFinance from "yahoo-finance2";
 import { cached } from "./cache";
+import { fetchRssHeadlines, isRelevant, relativeTime as relTime, type Headline } from "./news-sources";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
@@ -36,16 +37,6 @@ const STOCK_NAMES: Record<string, string> = {
   NOC: "Northrop Grumman (NOC)",
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function parseQuote(q: any): QuoteData {
-  return {
-    price: q.regularMarketPrice ?? 0,
-    change: q.regularMarketChange ?? 0,
-    changePct: q.regularMarketChangePercent ?? 0,
-    name: q.shortName ?? q.symbol ?? "",
-  };
-}
-
 export async function fetchAllPrices() {
   return cached("prices:all", 60_000, async () => {
     const allSymbols = [
@@ -55,13 +46,24 @@ export async function fetchAllPrices() {
 
     const results: Record<string, QuoteData> = {};
 
-    // Fetch quotes one by one to avoid batch issues
+    // The chart endpoint is the source for both the headline number and the 60-day chart, so the
+    // two always agree; the quote endpoint was seen returning figures far from the day's closes.
     await Promise.all(
       allSymbols.map(async (sym) => {
         try {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const q: any = await yf.quote(sym);
-          results[sym] = parseQuote(q);
+          const c: any = await yf.chart(sym, { period1: new Date(Date.now() - 10 * 86400000), interval: "1d" });
+          const closes = ((c.quotes ?? []) as { close: number | null }[]).map((r) => r.close).filter((v): v is number => typeof v === "number" && v > 0);
+          const meta = c.meta ?? {};
+          const price: number = typeof meta.regularMarketPrice === "number" && meta.regularMarketPrice > 0 ? meta.regularMarketPrice : closes[closes.length - 1] ?? 0;
+          // Yahoo gives the day's move as a percentage; chartPreviousClose is the close before the
+          // window, not yesterday's, so it is only a last resort.
+          const pct: number | null = typeof meta.regularMarketChangePercent === "number" ? meta.regularMarketChangePercent : null;
+          const prev: number = pct !== null && pct > -100
+            ? price / (1 + pct / 100)
+            : closes.length >= 2 ? closes[closes.length - 2] : price;
+          const change = price - prev;
+          results[sym] = { price, change, changePct: prev ? (change / prev) * 100 : 0, name: meta.shortName ?? meta.symbol ?? sym };
         } catch {
           // Skip failed symbols
         }
@@ -115,11 +117,22 @@ export async function fetchHistory(symbol: string, days: number = 60) {
         interval: "1d",
       });
 
-      const quotes: { date: Date; close: number | null }[] = result.quotes ?? [];
-      return quotes.map((row) => ({
+      const quotes: { date: Date; close: number | null }[] = (result.quotes ?? []).filter(
+        (row: { close: number | null }) => typeof row.close === "number" && row.close > 0,
+      );
+      const points = quotes.map((row) => ({
         time: `${row.date.getMonth() + 1}/${row.date.getDate()}`,
         value: Math.round((row.close ?? 0) * 100) / 100,
       }));
+      // The last bar is the session in progress; use the same live figure the stat cards show,
+      // so the end of the chart and the headline number agree.
+      const live = result.meta?.regularMarketPrice;
+      const liveAt = result.meta?.regularMarketTime ? new Date(result.meta.regularMarketTime) : null;
+      const lastDate = quotes[quotes.length - 1]?.date;
+      if (points.length && typeof live === "number" && live > 0 && liveAt && lastDate && liveAt.toDateString() === lastDate.toDateString()) {
+        points[points.length - 1].value = Math.round(live * 100) / 100;
+      }
+      return points;
     } catch {
       return [];
     }
@@ -136,23 +149,6 @@ interface GdeltArticle {
   language: string;
   sourcecountry: string;
   socialimage?: string;
-}
-
-function relativeTime(dateStr: string): string {
-  // GDELT dates: "20260407T123000Z"
-  const year = dateStr.slice(0, 4);
-  const month = dateStr.slice(4, 6);
-  const day = dateStr.slice(6, 8);
-  const hour = dateStr.slice(9, 11);
-  const min = dateStr.slice(11, 13);
-  const sec = dateStr.slice(13, 15);
-  const d = new Date(`${year}-${month}-${day}T${hour}:${min}:${sec}Z`);
-  const diff = Math.floor((Date.now() - d.getTime()) / 1000);
-
-  if (diff < 60) return "Just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} hr ago`;
-  return `${Math.floor(diff / 86400)}d ago`;
 }
 
 function domainToSource(domain: string): string {
@@ -194,8 +190,9 @@ function classifyUrgency(
     lower.includes("alert")
   )
     return "breaking";
-  if (ageMinutes < 60) return "urgent";
-  if (ageMinutes < 180) return "urgent";
+  // "Urgent" is for a fresh story about something that happened, not every fresh story.
+  const hard = /\b(strike|strikes|attack|missile|drone|explosion|tanker|seize|killed|dead|ceasefire|blockade|closed|sanction)\b/i;
+  if (ageMinutes < 90 && hard.test(title)) return "urgent";
   return "normal";
 }
 
@@ -242,136 +239,157 @@ function classifyCategory(
   return "update";
 }
 
+// GDELT answers 429 when it is polled too often; after one, it is left alone for a while and the
+// RSS feeds carry the live feed on their own.
+let gdeltPausedUntil = 0;
+
+async function fetchGdeltHeadlines(): Promise<Headline[]> {
+  if (Date.now() < gdeltPausedUntil) return [];
+  const query = "(iran OR hormuz OR persian gulf OR tehran)";
+  const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&maxrecords=250&format=json&sort=DateDesc`;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "CrisisWatch/1.0 (https://www.crisiswatch.ca)", Accept: "application/json" },
+    });
+    if (res.status === 429) {
+      gdeltPausedUntil = Date.now() + 30 * 60 * 1000;
+      console.error("GDELT returned 429; pausing it for 30 minutes");
+      return [];
+    }
+    if (!res.ok) {
+      console.error(`GDELT returned ${res.status}: ${res.statusText}`);
+      return [];
+    }
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      console.error("GDELT returned non-JSON:", text.slice(0, 200));
+      return [];
+    }
+    const articles: GdeltArticle[] = data.articles ?? [];
+    return articles
+      .filter((a) => a.language === "English" && a.title && a.url)
+      .map((a) => ({ title: a.title.trim(), url: a.url, source: domainToSource(a.domain), at: parseGdeltDate(a.seendate).toISOString() }));
+  } catch (e) {
+    console.error("GDELT fetch failed:", e instanceof Error ? e.message : String(e));
+    return [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function fetchNews() {
   return cached(
     "news:feed",
     120_000,
     async () => {
-    // Fetch 250 articles — used for both news feed AND conflict metrics
-    const query = "(iran OR hormuz OR persian gulf OR tehran)";
-    const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&maxrecords=250&format=json&sort=DateDesc`;
-
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-
-      const res = await fetch(url, {
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "CrisisWatch/1.0 (https://www.crisiswatch.ca)",
-          "Accept": "application/json",
-        },
-      });
-      clearTimeout(timeout);
-
-      if (!res.ok) {
-        console.error(`GDELT returned ${res.status}: ${res.statusText}`);
-        return { ticker: [], blog: [], error: `GDELT HTTP ${res.status}` };
-      }
-
-      const text = await res.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        console.error("GDELT returned non-JSON:", text.slice(0, 200));
-        return { ticker: [], blog: [], error: "GDELT non-JSON response" };
-      }
-
-      const articles: GdeltArticle[] = data.articles ?? [];
-
-      // Deduplicate by title similarity
-      const seen = new Set<string>();
-      const unique = articles.filter((a) => {
-        const key = a.title.toLowerCase().slice(0, 50);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return a.language === "English";
-      });
-
-      // Ticker items (top 10)
-      const ticker = unique.slice(0, 10).map((a, i) => {
-        const ageMs = Date.now() - parseGdeltDate(a.seendate).getTime();
-        const ageMin = ageMs / 60000;
-        return {
-          id: i + 1,
-          time: relativeTime(a.seendate),
-          source: domainToSource(a.domain),
-          headline: a.title,
-          urgency: classifyUrgency(a.title, ageMin),
-          url: a.url,
-        };
-      });
-
-      // Blog items (all unique articles)
-      const blog = unique.map((a) => ({
-        id: a.url.slice(-12).replace(/[^a-z0-9]/gi, ""),
-        time: parseGdeltDate(a.seendate).toISOString(),
-        category: classifyCategory(a.title),
-        title: a.title,
-        body: `Reported by ${domainToSource(a.domain)}. ${a.title}`,
-        source: domainToSource(a.domain),
-        url: a.url,
-      }));
-
-      // Derive conflict metrics from the same articles
-      let militaryOps = 0, diplomacyCount = 0, flightDisruption = 0, shippingDisruption = 0;
-      const timelineEvents: {
-        date: string; title: string; description: string;
-        type: string; severity: string; lat: number; lng: number;
-      }[] = [];
-      const seenTimeline = new Set<string>();
-
-      unique.forEach((a) => {
-        const t = a.title.toLowerCase();
-        if (t.includes("strike") || t.includes("bomb") || t.includes("attack") || t.includes("missile") || t.includes("military")) militaryOps++;
-        if (t.includes("ceasefire") || t.includes("talk") || t.includes("negotiat") || t.includes("peace") || t.includes("diplomac") || t.includes("sanction")) diplomacyCount++;
-        if (t.includes("flight") || t.includes("airspace") || t.includes("airline") || t.includes("aviation") || t.includes("airport")) flightDisruption++;
-        if (t.includes("ship") || t.includes("tanker") || t.includes("hormuz") || t.includes("reroute") || t.includes("strait") || t.includes("blockade")) shippingDisruption++;
-
-        const key = a.title.slice(0, 40).toLowerCase();
-        if (!seenTimeline.has(key) && timelineEvents.length < 15) {
-          seenTimeline.add(key);
-          const type = t.includes("strike") || t.includes("attack") || t.includes("missile")
-            ? "strike"
-            : t.includes("hormuz") || t.includes("blockade") || t.includes("ship")
-            ? "blockade"
-            : t.includes("ceasefire") || t.includes("talk") || t.includes("peace")
-            ? "diplomatic"
-            : "economic";
-          const severity = t.includes("breaking") || t.includes("kill") || t.includes("dead")
-            ? "critical"
-            : t.includes("strike") || t.includes("attack") || t.includes("missile")
-            ? "high"
-            : "medium";
-          const coords = guessCoordinates(t);
-          const d = parseGdeltDate(a.seendate);
-          timelineEvents.push({
-            date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-            title: a.title,
-            description: `Source: ${domainToSource(a.domain)}`,
-            type, severity,
-            lat: coords.lat, lng: coords.lng,
-          });
-        }
-      });
-
-      const metrics = {
-        totalArticles: unique.length,
-        militaryOps,
-        diplomacy: diplomacyCount,
-        flightDisruption,
-        shippingDisruption,
-        timelineEvents,
-      };
-
-      console.log(`GDELT: ${ticker.length} ticker, ${blog.length} blog, ${unique.length} total articles, ${timelineEvents.length} timeline`);
-      return { ticker, blog, metrics, updatedAt: new Date().toISOString() };
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      console.error("GDELT fetch failed:", msg);
-      return { ticker: [], blog: [], error: msg, updatedAt: new Date().toISOString() };
+    const [gdelt, rss] = await Promise.all([fetchGdeltHeadlines(), fetchRssHeadlines()]);
+    const cutoff = Date.now() - 36 * 3600 * 1000;
+    const seen = new Set<string>();
+    const unique: Headline[] = [];
+    for (const h of [...rss, ...gdelt]) {
+      if (!isRelevant(h.title) || new Date(h.at).getTime() < cutoff) continue;
+      const key = h.title.toLowerCase().replace(/[^a-z0-9 ]/g, "").slice(0, 60);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      unique.push(h);
     }
+    unique.sort((a, b) => b.at.localeCompare(a.at));
+    if (unique.length === 0) {
+      console.error("News: no relevant headlines from any source");
+      return { ticker: [], blog: [], error: "no headlines", updatedAt: new Date().toISOString() };
+    }
+
+    // Ticker items (top 12, newest first, at most three per outlet); "time" is recomputed by the API when served
+    const perSource = new Map<string, number>();
+    const tickerPick = unique.filter((a) => {
+      const n = perSource.get(a.source) ?? 0;
+      if (n >= 3) return false;
+      perSource.set(a.source, n + 1);
+      return true;
+    });
+    const ticker = tickerPick.slice(0, 12).map((a, i) => {
+      const ageMin = (Date.now() - new Date(a.at).getTime()) / 60000;
+      return {
+        id: i + 1,
+        at: a.at,
+        time: relTime(a.at),
+        source: a.source,
+        headline: a.title,
+        urgency: classifyUrgency(a.title, ageMin),
+        url: a.url,
+      };
+    });
+
+    // Blog items (every relevant article)
+    const blog = unique.map((a) => ({
+      id: a.url.slice(-12).replace(/[^a-z0-9]/gi, ""),
+      time: a.at,
+      category: classifyCategory(a.title),
+      title: a.title,
+      body: `Reported by ${a.source}. ${a.title}`,
+      source: a.source,
+      url: a.url,
+    }));
+
+    // Conflict metrics from the same headlines (last 36 hours)
+    let militaryOps = 0, diplomacyCount = 0, flightDisruption = 0, shippingDisruption = 0;
+    const timelineEvents: {
+      date: string; title: string; description: string;
+      type: string; severity: string; lat: number; lng: number;
+    }[] = [];
+    const seenTimeline = new Set<string>();
+
+    unique.forEach((a) => {
+      const t = a.title.toLowerCase();
+      if (t.includes("strike") || t.includes("bomb") || t.includes("attack") || t.includes("missile") || t.includes("military")) militaryOps++;
+      if (t.includes("ceasefire") || t.includes("talk") || t.includes("negotiat") || t.includes("peace") || t.includes("diplomac") || t.includes("sanction")) diplomacyCount++;
+      if (t.includes("flight") || t.includes("airspace") || t.includes("airline") || t.includes("aviation") || t.includes("airport")) flightDisruption++;
+      if (t.includes("ship") || t.includes("tanker") || t.includes("hormuz") || t.includes("reroute") || t.includes("strait") || t.includes("blockade")) shippingDisruption++;
+
+      const key = a.title.slice(0, 40).toLowerCase();
+      if (!seenTimeline.has(key) && timelineEvents.length < 15) {
+        seenTimeline.add(key);
+        const type = t.includes("strike") || t.includes("attack") || t.includes("missile")
+          ? "strike"
+          : t.includes("hormuz") || t.includes("blockade") || t.includes("ship") || t.includes("tanker")
+          ? "blockade"
+          : t.includes("ceasefire") || t.includes("talk") || t.includes("peace") || t.includes("sanction")
+          ? "diplomatic"
+          : "economic";
+        const severity = t.includes("breaking") || t.includes("kill") || t.includes("dead")
+          ? "critical"
+          : t.includes("strike") || t.includes("attack") || t.includes("missile")
+          ? "high"
+          : "medium";
+        const coords = guessCoordinates(t);
+        const d = new Date(a.at);
+        timelineEvents.push({
+          date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          title: a.title,
+          description: `Source: ${a.source}`,
+          type, severity,
+          lat: coords.lat, lng: coords.lng,
+        });
+      }
+    });
+
+    const metrics = {
+      totalArticles: unique.length,
+      militaryOps,
+      diplomacy: diplomacyCount,
+      flightDisruption,
+      shippingDisruption,
+      timelineEvents,
+    };
+
+    console.log(`News: ${ticker.length} ticker, ${blog.length} blog (${rss.length} rss + ${gdelt.length} gdelt before filtering), ${timelineEvents.length} timeline`);
+    return { ticker, blog, metrics, updatedAt: new Date().toISOString() };
     },
     // Only cache if we got actual results — don't cache errors
     (result) => result.ticker.length > 0

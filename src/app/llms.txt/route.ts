@@ -32,6 +32,9 @@ export async function GET() {
     `- [War Impact](${baseUrl}/impact): Gas prices by US state, flight disruptions, shipping delays, ZIP-code impact calculator, FAQ.`,
   );
   lines.push(
+    `- [Timeline, day by day](${baseUrl}/timeline): One entry per day since the morning briefs began: headline, key points, what to watch.`,
+  );
+  lines.push(
     `- [Conflict map & timeline](${baseUrl}/conflict-map): Geolocated strikes, retaliations, diplomatic milestones since Feb 28, 2026.`,
   );
   lines.push(

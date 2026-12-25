@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { dbGet, ensureStarted } from "@/lib/db";
+import { relativeTime } from "@/lib/news-sources";
 
 export async function GET() {
   ensureStarted();
@@ -10,7 +11,13 @@ export async function GET() {
       { status: 503 },
     );
   }
-  return NextResponse.json(news, {
+  // "9 hr ago" is worked out now, not when the story was fetched.
+  const fresh = news as { ticker?: { at?: string; time?: string }[]; blog?: unknown[] };
+  const body = {
+    ...fresh,
+    ticker: (fresh.ticker ?? []).map((item) => ({ ...item, time: item.at ? relativeTime(item.at) : item.time })),
+  };
+  return NextResponse.json(body, {
     headers: {
       "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=180",
     },

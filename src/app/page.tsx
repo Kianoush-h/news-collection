@@ -2,6 +2,7 @@
 
 import StatCard from "@/components/StatCard";
 import NewsTicker from "@/components/NewsTicker";
+import TodayAtAGlance from "@/components/TodayAtAGlance";
 import LiveChart from "@/components/LiveChart";
 import { IconTarget, IconOil, IconBlock, IconGas, IconShip, IconTrendUp, IconMap } from "@/components/Icons";
 import ShareButton from "@/components/ShareButton";
@@ -112,6 +113,9 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/* The morning brief in one card */}
+      <TodayAtAGlance />
 
       {/* Key Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

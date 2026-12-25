@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const b = getBrief(date);
   if (!b) return { title: "Brief not found" };
   const path = `/brief/${b.date}`;
-  const title = `${b.title} — Daily Brief, ${b.dateLabel}`;
+  const title = `${b.title} — ${b.dateLabel}`;
   const desc = b.summary.length > 155 ? b.summary.slice(0, 152).trimEnd() + "…" : b.summary;
   return {
     title,

@@ -37,6 +37,7 @@ export async function GET() {
     straitStatus: shipping ?? { status: "—", oilFlow: "—", oilFlowDetail: "", shipsRerouted: 0, shipsWaiting: 0, avgDelay: "—" },
     shipTrackingData: shipping?.shipTrackingData ?? [],
 
+    metrics: metrics ? { militaryOps: metrics.militaryOps, shippingDisruption: metrics.shippingDisruption, diplomacy: metrics.diplomacy, totalArticles: metrics.totalArticles } : null,
     majorStrikes: metrics ? `${metrics.militaryOps}+` : "—",
     retaliations: metrics ? `${Math.round(metrics.militaryOps * 0.35)}+` : "—",
     ceasefireAttempts: metrics ? Math.max(1, Math.round(metrics.diplomacy / 10)) : 0,

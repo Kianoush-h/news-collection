@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const title = "Daily Brief — Iran-US Conflict, Every Morning";
 const description =
-  "A new brief every morning at 6 am Eastern: overnight developments, oil and gas moves, the Strait of Hormuz, and what to watch. Written from the day's headlines and live market data.";
+  "A new brief every morning at 6 am Eastern: overnight developments, oil and gas moves, the Strait of Hormuz, and what to watch. Sources listed.";
 
 export const metadata: Metadata = {
   title,

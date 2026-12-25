@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChart, IconShip, IconTrendUp, IconMap, IconOil } from "./Icons";
+import { IconChart, IconShip, IconTrendUp, IconMap, IconOil, IconCalendar } from "./Icons";
 
 function IconBlog({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -68,6 +68,13 @@ const navItems = [
     label: "Daily Brief",
     icon: IconBlog,
     description: "One article every morning",
+    gradient: "from-red-500 to-orange-400",
+  },
+  {
+    href: "/timeline",
+    label: "Timeline",
+    icon: IconCalendar,
+    description: "The conflict day by day",
     gradient: "from-red-500 to-orange-400",
   },
   {
