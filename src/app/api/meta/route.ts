@@ -96,7 +96,8 @@ export async function GET() {
       },
     ],
 
-    fires: dbGet("fires") ?? [],
+    fires: Date.now() - (dbGet<number>("fires:at") ?? 0) < 36 * 3600 * 1000 ? dbGet("fires") ?? [] : [],
+    firesAt: dbGet<number>("fires:at") ? new Date(dbGet<number>("fires:at")!).toISOString() : null,
 
     lastDbRefresh: new Date(dbLastRefresh()).toISOString(),
     updatedAt: new Date().toISOString(),

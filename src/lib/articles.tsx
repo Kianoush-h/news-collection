@@ -178,7 +178,7 @@ export const articles: Article[] = [
           chain reaction at your local gas station is faster than most people
           expect. This article walks through how a Persian Gulf event turns
           into a higher number on the pump display — and why some states feel
-          it more than others. Live numbers update every 60 seconds on the{" "}
+          it more than others. Live numbers update every five minutes on the{" "}
           {dl("/impact", "War Impact dashboard")} (gas prices by state) and the{" "}
           {dl("/oil-energy", "Oil & Energy dashboard")} (Brent and gasoline
           futures). For the underlying geography, see our explainer on{" "}

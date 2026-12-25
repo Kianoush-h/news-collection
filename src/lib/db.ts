@@ -119,6 +119,7 @@ async function refreshAll(): Promise<void> {
     // Store fire data
     if (fires && fires.length > 0) {
       dbSet("fires", fires);
+      dbSet("fires:at", Date.now());
     }
 
     // Fetch chart histories sequentially to avoid overwhelming Yahoo Finance

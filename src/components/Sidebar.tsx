@@ -197,7 +197,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         <div className="px-5 py-4 border-t border-card-border space-y-2">
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-accent-green" />
-            <span className="text-[10px] text-muted">Auto-refresh: 60s</span>
+            <span className="text-[10px] text-muted">Data refresh: every 5 min</span>
           </div>
           <div className="text-[10px] text-muted leading-relaxed">
             Sources: Google News, BBC, Al Jazeera, GDELT

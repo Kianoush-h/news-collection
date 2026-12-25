@@ -9,6 +9,14 @@ import { alternates, openGraph, twitter, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+/** Cuts on a word boundary so the snippet never ends mid-word. */
+function shortText(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
+}
+
 interface PageProps {
   params: Promise<{ date: string }>;
 }
@@ -18,8 +26,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const b = getBrief(date);
   if (!b) return { title: "Brief not found" };
   const path = `/brief/${b.date}`;
-  const title = { absolute: b.title.length > 70 ? `${b.title.slice(0, 67).trimEnd()}…` : b.title };
-  const desc = b.summary.length > 155 ? b.summary.slice(0, 152).trimEnd() + "…" : b.summary;
+  const title = { absolute: `${b.title} (${b.dateLabel})` };
+  const desc = shortText(b.summary);
   return {
     title,
     description: desc,

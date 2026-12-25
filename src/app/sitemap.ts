@@ -13,6 +13,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dashboards change with every data refresh; fixed pages carry the date of their last edit.
   const now = new Date(dbLastRefresh() || Date.now());
   const edited = new Date("2026-12-25T00:00:00Z");
+  const briefs = listBriefs();
+  const weeks = listWeekly();
+  const newestBrief = briefs[0] ? new Date(briefs[0].generatedAt) : edited;
+  const newestWeek = weeks[0] ? new Date(weeks[0].generatedAt) : edited;
 
   const dashboards: MetadataRoute.Sitemap = [
     {
@@ -53,19 +57,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/brief`,
-      lastModified: now,
+      lastModified: newestBrief,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/timeline`,
-      lastModified: now,
+      lastModified: newestBrief,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/weekly`,
-      lastModified: now,
+      lastModified: newestWeek,
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -120,14 +124,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const weeklyPages: MetadataRoute.Sitemap = listWeekly().map((w) => ({
+  const weeklyPages: MetadataRoute.Sitemap = weeks.map((w) => ({
     url: `${baseUrl}/weekly/${w.start}`,
     lastModified: new Date(w.generatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
-  const briefPages: MetadataRoute.Sitemap = listBriefs().map((b) => ({
+  const briefPages: MetadataRoute.Sitemap = briefs.map((b) => ({
     url: `${baseUrl}/brief/${b.date}`,
     lastModified: new Date(b.generatedAt),
     changeFrequency: "monthly" as const,

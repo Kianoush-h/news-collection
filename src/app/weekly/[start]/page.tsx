@@ -16,6 +16,13 @@ function publishedAt(end: string): string {
   return d.toISOString();
 }
 
+function shortText(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
+}
+
 interface PageProps {
   params: Promise<{ start: string }>;
 }
@@ -25,8 +32,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const w = getWeekly(start);
   if (!w) return { title: "Recap not found" };
   const path = `/weekly/${w.start}`;
-  const title = { absolute: w.title.length > 70 ? `${w.title.slice(0, 67).trimEnd()}…` : w.title };
-  const desc = w.summary.length > 155 ? w.summary.slice(0, 152).trimEnd() + "…" : w.summary;
+  const title = { absolute: `${w.title} (Week of ${w.label})` };
+  const desc = shortText(w.summary);
   return {
     title,
     description: desc,

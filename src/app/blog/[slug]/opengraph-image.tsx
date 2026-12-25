@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { buildOgImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image-builder";
 import { articlesAll as articles, getArticle } from "@/lib/articles";
 
@@ -22,13 +23,7 @@ const ACCENT_BY_CATEGORY: Record<string, "red" | "amber" | "cyan" | "blue"> = {
 export default async function OGImage({ params }: PageProps) {
   const { slug } = await params;
   const article = getArticle(slug);
-  if (!article) {
-    return buildOgImage({
-      eyebrow: "Article",
-      title: "Crisis Watch",
-      accent: "red",
-    });
-  }
+  if (!article) notFound();
   return buildOgImage({
     eyebrow: article.category,
     title: article.title,

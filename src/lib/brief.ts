@@ -146,7 +146,8 @@ function pct(q?: Quote): string {
 function gatherContext(date: string): { prompt: string; sources: BriefSource[] } | null {
   const news = dbGet<{ blog: Headline[]; ticker: Headline[] }>("news");
   const prices = dbGet<PricesShape>("prices");
-  const fires = dbGet<unknown[]>("fires");
+  const firesAt = dbGet<number>("fires:at") ?? 0;
+  const fires = Date.now() - firesAt < 36 * 3600 * 1000 ? dbGet<unknown[]>("fires") : null;
   const strait = dbGet<{ status?: string; oilFlow?: string }>("derived:shipping");
   const headlines = [...(news?.ticker ?? []), ...(news?.blog ?? [])]
     .filter((h, i, arr) => h.title && arr.findIndex((x) => x.title === h.title) === i)

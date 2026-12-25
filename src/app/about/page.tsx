@@ -132,7 +132,7 @@ export default function AboutPage() {
                   Brent / WTI crude, gasoline, natural gas, gold, wheat, copper,
                   defense and energy stock quotes
                 </td>
-                <td className="py-2">60 seconds</td>
+                <td className="py-2">5 minutes</td>
               </tr>
               <tr className="border-b border-card-border/50">
                 <td className="py-2 pr-4">GDELT</td>
@@ -188,7 +188,7 @@ export default function AboutPage() {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong className="text-foreground">Market data</strong> — refreshed
-            every 60 seconds during market hours, last-known close otherwise.
+            every 5 minutes during market hours, last-known close otherwise.
           </li>
           <li>
             <strong className="text-foreground">Live blog</strong> — refreshed
