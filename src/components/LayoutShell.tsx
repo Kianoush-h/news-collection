@@ -19,7 +19,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   return (
     <>
       <Sidebar isOpen={mobileMenuOpen} onClose={closeMenu} />
-      <div className="flex-1 flex flex-col lg:ml-[260px]">
+      <div className="flex-1 min-w-0 flex flex-col lg:ml-[260px]">
         <Header onMenuToggle={toggleMenu} />
         <main className="flex-1 p-4 lg:p-6 overflow-auto">{children}</main>
       </div>
