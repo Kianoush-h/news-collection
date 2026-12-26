@@ -164,19 +164,19 @@ export default function OilEnergyClient({ initial }: { initial: InitialData }) {
       <div className="glass-card overflow-hidden">
         <div className="px-5 py-4 border-b border-card-border flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold">Energy & Defense Stocks</h3>
-            <p className="text-[11px] text-muted mt-0.5">Live quotes from Yahoo Finance</p>
+            <h2 className="text-sm font-bold">Energy & Defense Stocks</h2>
+            <p className="text-xs text-muted mt-0.5">Live quotes from Yahoo Finance</p>
           </div>
-          <span className="text-[10px] px-2 py-1 rounded-full bg-accent-green/10 text-accent-green font-bold">Live</span>
+          <span className="text-xs px-2 py-1 rounded-full bg-accent-green/10 text-accent-green font-bold">Live</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-card-border">
-                <th className="text-left px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Stock</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Price</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Change</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">%</th>
+                <th className="text-left px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Stock</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Price</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Change</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">%</th>
               </tr>
             </thead>
             <tbody>
@@ -204,17 +204,17 @@ export default function OilEnergyClient({ initial }: { initial: InitialData }) {
       {/* Commodity Prices — LIVE */}
       <div className="glass-card overflow-hidden">
         <div className="px-5 py-4 border-b border-card-border">
-          <h3 className="text-sm font-bold">Commodity Prices</h3>
-          <p className="text-[11px] text-muted mt-0.5">Live futures prices</p>
+          <h2 className="text-sm font-bold">Commodity Prices</h2>
+          <p className="text-xs text-muted mt-0.5">Live futures prices</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-card-border">
-                <th className="text-left px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Commodity</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Price</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Change</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">%</th>
+                <th className="text-left px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Commodity</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Price</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Change</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">%</th>
               </tr>
             </thead>
             <tbody>
@@ -246,20 +246,20 @@ export default function OilEnergyClient({ initial }: { initial: InitialData }) {
 
       {/* Shipping Routes — curated */}
       <div className="glass-card p-5">
-        <h3 className="text-sm font-bold mb-4">Alternative Shipping Routes</h3>
+        <h2 className="text-sm font-bold mb-4">Alternative Shipping Routes</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {(meta?.shippingRoutes ?? []).map((item) => (
             <div
               key={item.label}
               className={`relative overflow-hidden rounded-xl border border-card-border p-4 bg-gradient-to-br ${item.color}`}
             >
-              <div className="text-[10px] text-muted uppercase tracking-wider font-semibold mb-2">
+              <div className="text-xs text-muted uppercase tracking-wider font-semibold mb-2">
                 {item.label}
               </div>
               <div className={`text-xl font-bold ${item.textColor}`}>
                 {item.value}
               </div>
-              <div className="text-[11px] text-muted mt-1 leading-relaxed">{item.sub}</div>
+              <div className="text-xs text-muted mt-1 leading-relaxed">{item.sub}</div>
             </div>
           ))}
         </div>

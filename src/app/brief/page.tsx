@@ -46,7 +46,7 @@ export default function BriefIndexPage() {
       <Breadcrumbs items={[{ name: "Daily Brief", href: "/brief" }]} />
 
       <header className="space-y-3">
-        <div className="text-[10px] uppercase tracking-widest text-accent-red font-bold">Daily brief</div>
+        <div className="text-xs uppercase tracking-widest text-accent-red font-bold">Daily brief</div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">The conflict, every morning in five minutes</h1>
         <p className="text-sm text-muted-light leading-relaxed">
           Published around 6 am Eastern from the night&apos;s headlines and the live market data on this site. Sources are listed under every brief.
@@ -58,7 +58,7 @@ export default function BriefIndexPage() {
           href={`/brief/${latest.date}`}
           className="block rounded-2xl border border-card-border bg-card-bg p-5 sm:p-6 transition-colors hover:border-card-border-hover"
         >
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted font-semibold">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted font-semibold">
             <span className="px-2 py-0.5 rounded-full bg-accent-red/10 text-accent-red">Latest</span>
             <time dateTime={latest.date}>{latest.dateLabel}</time>
             <span>·</span>

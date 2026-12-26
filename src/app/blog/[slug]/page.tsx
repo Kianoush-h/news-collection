@@ -114,7 +114,7 @@ export default async function ArticlePage({ params }: PageProps) {
       </figure>
 
       <header className="space-y-4 mb-8">
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted font-semibold">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted font-semibold">
           <span className="px-2 py-0.5 rounded-full bg-accent-blue/10 text-accent-blue">
             {article.category}
           </span>

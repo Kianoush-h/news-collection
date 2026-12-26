@@ -127,7 +127,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold tracking-wide text-foreground" aria-label="Crisis Watch">CRISIS WATCH</div>
-              <p className="text-[10px] text-muted tracking-wider uppercase">Iran-US Conflict</p>
+              <p className="text-xs text-muted tracking-wider uppercase">Iran-US Conflict</p>
             </div>
             {/* Close button — mobile only */}
             <button
@@ -145,7 +145,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           <div className="px-3 mb-3">
-            <span className="text-[10px] font-semibold text-muted uppercase tracking-widest">Dashboards</span>
+            <span className="text-xs font-semibold text-muted uppercase tracking-widest">Dashboards</span>
           </div>
           {navItems.map((item) => {
             const isActive = pathname === item.href;
@@ -183,7 +183,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                   >
                     {item.label}
                   </div>
-                  <div className="text-[10px] text-muted truncate">{item.description}</div>
+                  <div className="text-xs text-muted truncate">{item.description}</div>
                 </div>
                 {isActive && (
                   <div className="ml-auto w-1.5 h-1.5 rounded-full bg-accent-red animate-pulse-live flex-shrink-0" />
@@ -197,29 +197,29 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         <div className="px-5 py-4 border-t border-card-border space-y-2">
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-accent-green" />
-            <span className="text-[10px] text-muted">Data refresh: every 5 min</span>
+            <span className="text-xs text-muted">Data refresh: every 5 min</span>
           </div>
-          <div className="text-[10px] text-muted leading-relaxed">
+          <div className="text-xs text-muted leading-relaxed">
             Sources: Google News, BBC, Al Jazeera, GDELT
           </div>
           <div className="flex flex-col gap-1 pt-1">
-            <Link href="/oil-price-today" onClick={onClose} className="block text-[10px] text-muted hover:text-muted-light transition-colors">
+            <Link href="/oil-price-today" onClick={onClose} className="block text-xs text-muted hover:text-muted-light transition-colors">
               Oil price today
             </Link>
-            <Link href="/gas-prices-today" onClick={onClose} className="block text-[10px] text-muted hover:text-muted-light transition-colors">
+            <Link href="/gas-prices-today" onClick={onClose} className="block text-xs text-muted hover:text-muted-light transition-colors">
               Gas prices today
             </Link>
             <Link
               href="/about"
               onClick={onClose}
-              className="block text-[10px] text-muted hover:text-muted-light transition-colors"
+              className="block text-xs text-muted hover:text-muted-light transition-colors"
             >
               About &amp; Methodology
             </Link>
             <Link
               href="/privacy"
               onClick={onClose}
-              className="block text-[10px] text-muted hover:text-muted-light transition-colors"
+              className="block text-xs text-muted hover:text-muted-light transition-colors"
             >
               Privacy Policy
             </Link>

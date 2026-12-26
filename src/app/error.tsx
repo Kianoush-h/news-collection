@@ -41,7 +41,7 @@ export default function Error({
             doesn&apos;t, the home dashboard is always available.
           </p>
           {error.digest && (
-            <p className="text-[10px] font-mono text-muted pt-2">
+            <p className="text-xs font-mono text-muted pt-2">
               ref: {error.digest}
             </p>
           )}

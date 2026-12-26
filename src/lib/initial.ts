@@ -1,7 +1,7 @@
 import { dbGet, ensureStarted } from "./db";
 import { buildMeta, type MetaView } from "./meta";
 import { newsView, type NewsView } from "./news-view";
-import { todayAtAGlance } from "./timeline";
+import { todayAtAGlance, timeline } from "./timeline";
 
 export interface HistoryView { data: { time: string; value: number }[] }
 
@@ -16,6 +16,7 @@ export function initialData(symbols: string[] = []) {
     news: newsView() as NewsView | null,
     histories,
     glance: todayAtAGlance(),
+    timeline: (() => { const days = timeline(); return { days: days.slice(0, 14), total: days.length }; })(),
   };
 }
 export type InitialData = ReturnType<typeof initialData>;

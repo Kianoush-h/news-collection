@@ -106,7 +106,7 @@ export default function GasPricesTodayPage() {
       <Breadcrumbs items={[{ name: "War Impact", href: "/impact" }, { name: "Gas prices today", href: "/gas-prices-today" }]} />
 
       <header>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-accent-amber mb-2">Estimates, updated every 5 minutes</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-accent-amber mb-2">Estimates, updated every 5 minutes</p>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">US gas prices today by state, {dateLabel(today)}</h1>
         <p className="text-muted text-sm mt-2 max-w-2xl">
           What a gallon likely costs in the ten most expensive states right now, worked out from the live wholesale gasoline price and each state&apos;s taxes.
@@ -116,7 +116,7 @@ export default function GasPricesTodayPage() {
 
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-card p-5 border-accent-amber/30">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Wholesale gasoline (RBOB)</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Wholesale gasoline (RBOB)</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{fmt(rbob?.price)}</div>
           {rbob && (
             <div className={`mt-1 text-sm font-semibold tabular-nums ${rbob.change >= 0 ? "text-accent-red" : "text-accent-green"}`}>
@@ -125,17 +125,17 @@ export default function GasPricesTodayPage() {
           )}
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Most expensive state</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Most expensive state</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{states[0] ? fmt(states[0].price) : "—"}</div>
           <div className="mt-1 text-sm text-muted">{states[0]?.state ?? ""}</div>
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Tenth most expensive</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Tenth most expensive</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{states[9] ? fmt(states[9].price) : "—"}</div>
           <div className="mt-1 text-sm text-muted">{states[9]?.state ?? ""}</div>
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Brent crude</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Brent crude</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{fmt(prices?.oil?.brent?.price)}</div>
           <div className="mt-1 text-sm text-muted">
             <Link href="/oil-price-today" className="text-accent-blue hover:underline">
@@ -149,14 +149,14 @@ export default function GasPricesTodayPage() {
         <div className="glass-card overflow-hidden">
           <div className="px-5 py-4 border-b border-card-border">
             <h2 className="text-sm font-bold">Estimated price per gallon by state</h2>
-            <p className="text-[11px] text-muted mt-0.5">Ten most expensive states; change is against a pre-conflict wholesale price of $2.80</p>
+            <p className="text-xs text-muted mt-0.5">Ten most expensive states; change is against a pre-conflict wholesale price of $2.80</p>
           </div>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-card-border">
-                <th className="text-left px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">State</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Est. price</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Since Feb 27</th>
+                <th className="text-left px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">State</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Est. price</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Since Feb 27</th>
               </tr>
             </thead>
             <tbody>

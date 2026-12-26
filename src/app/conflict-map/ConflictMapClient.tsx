@@ -31,7 +31,7 @@ const ConflictMapView = dynamic(() => import("@/components/ConflictMapView"), {
     <div className="h-[500px] glass-card flex items-center justify-center text-muted">
       <div className="flex items-center gap-2">
         <div className="w-4 h-4 border-2 border-accent-red/30 border-t-accent-red rounded-full animate-spin" />
-        <span className="text-sm">Loading map...</span>
+        <span className="text-sm">Interactive map of strikes, naval movements and thermal hotspots across the Gulf; it loads in the browser.</span>
       </div>
     </div>
   ),
@@ -136,7 +136,7 @@ export default function ConflictMapClient({ initial }: { initial: InitialData })
       <ConflictMapView />
 
       {/* Timeline: one entry per day, from the morning briefs */}
-      <TimelineFromBriefs limit={14} />
+      <TimelineFromBriefs limit={14} initial={initial.timeline} />
 
       {/* What to watch today, from the morning brief */}
       <WhatToWatch />

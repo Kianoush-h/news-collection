@@ -179,8 +179,8 @@ export default function ImpactClient({ initial }: { initial: InitialData }) {
         {/* Gas Prices by State — curated */}
         <div className="glass-card overflow-hidden">
           <div className="px-5 py-4 border-b border-card-border">
-            <h3 className="text-sm font-bold">Gas Prices by State</h3>
-            <p className="text-[11px] text-muted mt-0.5">
+            <h2 className="text-sm font-bold">Gas Prices by State</h2>
+            <p className="text-xs text-muted mt-0.5">
               Top 10 highest, estimated from RBOB futures and state taxes.{" "}
               <Link href="/gas-prices-today" className="text-accent-blue hover:underline">Today&apos;s page with the method →</Link>
             </p>
@@ -189,10 +189,10 @@ export default function ImpactClient({ initial }: { initial: InitialData }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-card-border">
-                  <th className="text-left px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">#</th>
-                  <th className="text-left px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">State</th>
-                  <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Price/Gal</th>
-                  <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Since Feb 27</th>
+                  <th className="text-left px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">#</th>
+                  <th className="text-left px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">State</th>
+                  <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Price/Gal</th>
+                  <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Since Feb 27</th>
                 </tr>
               </thead>
               <tbody>
@@ -216,17 +216,17 @@ export default function ImpactClient({ initial }: { initial: InitialData }) {
         {/* Commodity Prices — LIVE */}
         <div className="glass-card overflow-hidden">
           <div className="px-5 py-4 border-b border-card-border">
-            <h3 className="text-sm font-bold">Commodity Prices</h3>
-            <p className="text-[11px] text-muted mt-0.5">Live futures data</p>
+            <h2 className="text-sm font-bold">Commodity Prices</h2>
+            <p className="text-xs text-muted mt-0.5">Live futures data</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-card-border">
-                  <th className="text-left px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Commodity</th>
-                  <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Current</th>
-                  <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Change</th>
-                  <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">%</th>
+                  <th className="text-left px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Commodity</th>
+                  <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Current</th>
+                  <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Change</th>
+                  <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">%</th>
                 </tr>
               </thead>
               <tbody>
@@ -259,20 +259,20 @@ export default function ImpactClient({ initial }: { initial: InitialData }) {
 
       {/* Flight Disruptions — curated */}
       <div className="glass-card p-5">
-        <h3 className="text-sm font-bold mb-4">Flight & Travel Disruptions</h3>
+        <h2 className="text-sm font-bold mb-4">Flight & Travel Disruptions</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {(meta?.flightInfo ?? []).map((item) => (
             <div
               key={item.label}
               className={`relative overflow-hidden rounded-xl border border-card-border p-4 bg-gradient-to-br ${item.color}`}
             >
-              <div className="text-[10px] text-muted uppercase tracking-wider font-semibold mb-2">
+              <div className="text-xs text-muted uppercase tracking-wider font-semibold mb-2">
                 {item.label}
               </div>
               <div className={`text-xl font-bold ${item.textColor}`}>
                 {item.value}
               </div>
-              <div className="text-[11px] text-muted mt-1">{item.sub}</div>
+              <div className="text-xs text-muted mt-1">{item.sub}</div>
             </div>
           ))}
         </div>
@@ -285,7 +285,7 @@ export default function ImpactClient({ initial }: { initial: InitialData }) {
       <section className="glass-card overflow-hidden">
         <div className="px-5 py-4 border-b border-card-border">
           <h2 className="text-sm font-bold">Frequently Asked Questions</h2>
-          <p className="text-[11px] text-muted mt-0.5">
+          <p className="text-xs text-muted mt-0.5">
             Common questions about how the conflict affects everyday costs.
           </p>
         </div>

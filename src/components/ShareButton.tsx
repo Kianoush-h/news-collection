@@ -123,7 +123,7 @@ export default function ShareButton({
         onClick={() => setOpen(!open)}
         className={`flex items-center gap-1.5 transition-all ${
           variant === "pill"
-            ? "bg-white/[0.05] hover:bg-white/[0.1] border border-card-border rounded-full px-3 py-1.5 text-[11px] text-muted hover:text-foreground"
+            ? "bg-white/[0.05] hover:bg-white/[0.1] border border-card-border rounded-full px-3 py-1.5 text-xs text-muted hover:text-foreground"
             : variant === "full"
             ? "bg-white/[0.05] hover:bg-white/[0.1] border border-card-border rounded-lg px-3 py-2 text-xs text-muted hover:text-foreground"
             : "text-muted hover:text-foreground p-1 rounded-lg hover:bg-white/[0.05]"
@@ -143,7 +143,7 @@ export default function ShareButton({
           style={{ top: pos.top, left: pos.left, zIndex: 99999 }}
         >
           <div className="px-3 py-2 border-b border-card-border">
-            <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">Share via</span>
+            <span className="text-xs text-muted uppercase tracking-widest font-semibold">Share via</span>
           </div>
           {PLATFORMS.map((p) => (
             <a

@@ -46,12 +46,12 @@ export default function ConflictMapView() {
     <div className="glass-card overflow-hidden">
       <div className="px-5 py-4 border-b border-card-border flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h3 className="text-sm font-bold">Conflict & Thermal Hotspot Map</h3>
-          <p className="text-[11px] text-muted mt-0.5">
+          <h2 className="text-sm font-bold">Conflict & Thermal Hotspot Map</h2>
+          <p className="text-xs text-muted mt-0.5">
             {events.length} news events + {fires.length} NASA FIRMS fire detections (24h)
           </p>
         </div>
-        <div className="flex items-center gap-4 text-[10px]">
+        <div className="flex items-center gap-4 text-xs">
           <button
             onClick={() => setShowFires((v) => !v)}
             className={`flex items-center gap-1.5 px-2 py-1 rounded-full border transition-all ${
@@ -78,7 +78,7 @@ export default function ConflictMapView() {
       </div>
 
       {/* Legend */}
-      <div className="px-5 py-2 border-b border-card-border flex items-center gap-5 text-[10px] text-muted flex-wrap">
+      <div className="px-5 py-2 border-b border-card-border flex items-center gap-5 text-xs text-muted flex-wrap">
         {showFires && (
           <>
             <span className="flex items-center gap-1.5">
@@ -102,7 +102,7 @@ export default function ConflictMapView() {
             </span>
           </>
         )}
-        <span className="ml-auto text-[9px] font-mono">
+        <span className="ml-auto text-xs font-mono">
           Satellite: VIIRS SNPP | Updated every 5 min
         </span>
       </div>

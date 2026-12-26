@@ -57,7 +57,7 @@ export default function TimelinePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ name: "Timeline", href: "/timeline" }]} />
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-accent-red mb-2">Timeline</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-accent-red mb-2">Timeline</p>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">The conflict, day by day</h1>
         <p className="text-muted text-sm mt-2 max-w-2xl">
           One entry per day since the morning briefs began: the day&apos;s headline, the key points and what to watch.
@@ -73,7 +73,7 @@ export default function TimelinePage() {
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {(["strike", "shipping", "diplomacy", "markets", "quiet"] as DayKind[]).map((kind) => (
             <div key={kind} className="glass-card px-4 py-3">
-              <div className="text-[10px] uppercase tracking-widest text-muted">{kind === "quiet" ? "Quiet days" : `${KIND_LABEL[kind]} days`}</div>
+              <div className="text-xs uppercase tracking-widest text-muted">{kind === "quiet" ? "Quiet days" : `${KIND_LABEL[kind]} days`}</div>
               <div className="text-xl font-bold mt-1 tabular-nums">{counts[kind] ?? 0}</div>
             </div>
           ))}
@@ -84,7 +84,7 @@ export default function TimelinePage() {
         <section key={month} className="glass-card overflow-hidden">
           <div className="px-5 py-4 border-b border-card-border flex items-baseline justify-between">
             <h2 className="text-sm font-bold">{month}</h2>
-            <span className="text-[11px] text-muted">{list.length} days</span>
+            <span className="text-xs text-muted">{list.length} days</span>
           </div>
           <div className="p-5">
             <div className="relative">
@@ -97,7 +97,7 @@ export default function TimelinePage() {
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <span className="text-xs font-mono text-muted-light tabular-nums">Day {d.day}</span>
                         <span className="text-xs text-muted">{d.dateLabel}</span>
-                        <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${KIND_CLASS[d.kind].chip}`}>
+                        <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${KIND_CLASS[d.kind].chip}`}>
                           {KIND_LABEL[d.kind]}
                         </span>
                       </div>

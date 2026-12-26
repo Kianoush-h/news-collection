@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import SubscribeBox from "@/components/SubscribeBox";
 import { ensureStarted } from "@/lib/db";
-import { getBrief, listBriefs, type Brief } from "@/lib/brief";
+import { getBrief, listBriefs, type Brief, dateLabel } from "@/lib/brief";
 import { getWeekly, weekStart } from "@/lib/weekly";
 import { alternates, openGraph, twitter, SITE_URL } from "@/lib/seo";
 
@@ -25,6 +25,11 @@ function shortText(text: string, max = 155): string {
 /** "Dec 25, 2026" */
 function shortDate(date: string): string {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+/** A brief written later carries the day it was actually written; the rest went out at 06:00 Toronto. */
+function publishedAt(b: Brief): string {
+  return b.backfilled ? b.generatedAt : `${b.date}T11:00:00Z`;
 }
 
 /** A corrected brief was last modified on the correction day. */
@@ -52,7 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       ...openGraph({ title: b.title, description: desc, path, type: "article", imagePath: `${path}/opengraph-image` }),
       type: "article",
-      publishedTime: `${b.date}T11:00:00Z`,
+      publishedTime: publishedAt(b),
       modifiedTime: modifiedAt(b),
       authors: [`${SITE_URL}/about`],
     },
@@ -79,7 +84,7 @@ export default async function BriefPage({ params }: PageProps) {
     headline: b.title.slice(0, 110),
     description: b.summary,
     image: [`${url}/opengraph-image`],
-    datePublished: `${b.date}T11:00:00Z`,
+    datePublished: publishedAt(b),
     dateModified: modifiedAt(b),
     author: { "@type": "Organization", name: "Crisis Watch", url: `${SITE_URL}/about` },
     publisher: { "@type": "Organization", name: "Crisis Watch", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon` } },
@@ -98,7 +103,7 @@ export default async function BriefPage({ params }: PageProps) {
       </div>
 
       <header className="space-y-4 mb-8">
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted font-semibold">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted font-semibold">
           <span className="px-2 py-0.5 rounded-full bg-accent-red/10 text-accent-red">Daily brief</span>
           <span>·</span>
           <time dateTime={b.date}>{b.dateLabel}</time>
@@ -110,7 +115,7 @@ export default async function BriefPage({ params }: PageProps) {
       </header>
 
       <section className="mb-8 rounded-2xl border border-card-border bg-card-bg p-5">
-        <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">Key points</h2>
+        <h2 className="text-xs uppercase tracking-widest text-muted font-bold">Key points</h2>
         <ul className="mt-3 space-y-2 text-[15px] text-foreground/90">
           {b.keyPoints.map((k) => (
             <li key={k} className="flex gap-3">
@@ -132,6 +137,12 @@ export default async function BriefPage({ params }: PageProps) {
         ))}
       </div>
 
+      {b.backfilled && (
+        <p className="mt-8 rounded-xl border border-card-border bg-card-bg px-4 py-3 text-xs leading-snug text-muted">
+          Written on {dateLabel(b.backfilled)} from the headlines and market closes archived for this day; the site had no brief for it at the time.
+        </p>
+      )}
+
       {b.corrected && (
         <p className="mt-8 rounded-xl border border-accent-amber/30 bg-accent-amber/5 px-4 py-3 text-xs leading-snug text-accent-amber">
           Correction, {b.corrected}: the market figures in this brief were replaced with the actual closes for the day. The price feed used when it was written had been serving stale values.
@@ -140,7 +151,7 @@ export default async function BriefPage({ params }: PageProps) {
 
       {b.sources.length > 0 && (
         <section className="mt-10 rounded-2xl border border-card-border bg-card-bg p-5">
-          <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">Sources used</h2>
+          <h2 className="text-xs uppercase tracking-widest text-muted font-bold">Sources used</h2>
           <ul className="mt-3 space-y-1.5 text-sm">
             {b.sources.map((s) => (
               <li key={s.url} className="break-words">
@@ -151,7 +162,7 @@ export default async function BriefPage({ params }: PageProps) {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[11px] leading-snug text-muted">
+          <p className="mt-3 text-xs leading-snug text-muted">
             This brief is generated automatically from the headlines above and the live figures on this site, then published without manual editing. Prices are the values shown on the dashboard at generation time.
           </p>
         </section>

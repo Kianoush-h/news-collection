@@ -36,7 +36,7 @@ export default function WeeklyIndexPage() {
       <Breadcrumbs items={[{ name: "Weekly Recap", href: "/weekly" }]} />
 
       <header className="space-y-3">
-        <div className="text-[10px] uppercase tracking-widest text-accent-amber font-bold">Weekly recap</div>
+        <div className="text-xs uppercase tracking-widest text-accent-amber font-bold">Weekly recap</div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">The conflict, week by week</h1>
         <p className="text-sm text-muted-light leading-relaxed">
           Written every Monday morning from the week&apos;s seven daily briefs and the price moves. Each recap links to the briefs it came from.
@@ -48,7 +48,7 @@ export default function WeeklyIndexPage() {
           href={`/weekly/${latest.start}`}
           className="block rounded-2xl border border-card-border bg-card-bg p-5 sm:p-6 transition-colors hover:border-card-border-hover"
         >
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted font-semibold">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted font-semibold">
             <span className="px-2 py-0.5 rounded-full bg-accent-amber/10 text-accent-amber">Latest week</span>
             <span>{latest.label}</span>
             <span>·</span>

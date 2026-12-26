@@ -29,9 +29,9 @@ export default function NewsTicker({ initial }: { initial?: NewsTickerInitial } 
       <div className="px-4 py-3.5 border-b border-card-border flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-accent-red animate-pulse-live" />
-          <h3 className="text-sm font-bold">Live Feed</h3>
+          <h2 className="text-sm font-bold">Live Feed</h2>
         </div>
-        <span className="text-[10px] text-muted font-mono">Several outlets · auto-updating</span>
+        <span className="text-xs text-muted font-mono">Several outlets · auto-updating</span>
       </div>
 
       {/* News Items */}
@@ -60,16 +60,16 @@ export default function NewsTicker({ initial }: { initial?: NewsTickerInitial } 
             />
 
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[10px] text-muted font-mono tabular-nums">
+              <span className="text-xs text-muted font-mono tabular-nums">
                 {item.time}
               </span>
               <span className="w-1 h-1 rounded-full bg-card-border" />
-              <span className="text-[10px] font-semibold text-accent-blue">
+              <span className="text-xs font-semibold text-accent-blue">
                 {item.source}
               </span>
               {item.urgency !== "normal" && (
                 <span
-                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                  className={`text-xs px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
                     item.urgency === "breaking"
                       ? "bg-accent-red/15 text-accent-red"
                       : "bg-accent-amber/15 text-accent-amber"

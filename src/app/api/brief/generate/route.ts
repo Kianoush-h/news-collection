@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureStarted } from "@/lib/db";
-import { ensureTodaysBrief, listBriefs } from "@/lib/brief";
+import { ensureTodaysBrief, listBriefs, backfillBrief } from "@/lib/brief";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +15,15 @@ export async function GET(req: NextRequest) {
   const admin = process.env.BRIEF_ADMIN_KEY;
   if (!admin || key !== admin) {
     return NextResponse.json({ briefs: listBriefs().map((b) => ({ date: b.date, title: b.title })) });
+  }
+  const past = req.nextUrl.searchParams.get("date");
+  if (past) {
+    try {
+      const b = await backfillBrief(past);
+      return NextResponse.json({ ok: true, date: b.date, title: b.title, readingTime: b.readingTime, sources: b.sources.length, backfilled: b.backfilled ?? null });
+    } catch (e) {
+      return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 503 });
+    }
   }
   const regenerate = req.nextUrl.searchParams.get("regen") === "1";
   const brief = await ensureTodaysBrief({ force: true, regenerate });

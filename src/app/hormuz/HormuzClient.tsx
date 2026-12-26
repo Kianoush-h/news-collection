@@ -13,7 +13,7 @@ import dynamic from "next/dynamic";
 const HormuzMap = dynamic(() => import("@/components/HormuzMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-[560px] glass-card flex items-center justify-center text-muted text-sm">Loading map...</div>
+    <div className="h-[560px] glass-card flex items-center justify-center text-muted text-sm text-center px-6">Interactive map of the Strait of Hormuz: the shipping lane, the Gulf export terminals and the latest thermal hotspots. It loads in the browser.</div>
   ),
 });
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -178,17 +178,17 @@ export default function HormuzClient({ initial }: { initial: InitialData }) {
       {/* Traffic Table */}
       <div className="glass-card overflow-hidden">
         <div className="px-5 py-4 border-b border-card-border">
-          <h3 className="text-sm font-bold">Shipping Traffic Comparison</h3>
-          <p className="text-[11px] text-muted mt-0.5">Pre-conflict vs current figures</p>
+          <h2 className="text-sm font-bold">Shipping Traffic Comparison</h2>
+          <p className="text-xs text-muted mt-0.5">Pre-conflict vs current figures</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-card-border">
-                <th className="text-left px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Metric</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Pre-Conflict</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Current</th>
-                <th className="text-right px-5 py-3 text-[11px] text-muted font-semibold uppercase tracking-wider">Status</th>
+                <th className="text-left px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Metric</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Pre-Conflict</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Current</th>
+                <th className="text-right px-5 py-3 text-xs text-muted font-semibold uppercase tracking-wider">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -198,7 +198,7 @@ export default function HormuzClient({ initial }: { initial: InitialData }) {
                   <td className="px-5 py-3.5 text-right font-mono text-muted tabular-nums">{row.before}</td>
                   <td className="px-5 py-3.5 text-right font-mono font-bold tabular-nums">{row.now}</td>
                   <td className="px-5 py-3.5 text-right">
-                    <span className={`inline-flex text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wider ${
+                    <span className={`inline-flex text-xs px-2 py-1 rounded-full font-bold uppercase tracking-wider ${
                       row.status === "critical"
                         ? "bg-accent-red/10 text-accent-red"
                         : "bg-accent-amber/10 text-accent-amber"

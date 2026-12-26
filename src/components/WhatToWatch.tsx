@@ -21,7 +21,7 @@ export default function WhatToWatch() {
       <div className="relative p-6 sm:p-8">
         <div className="inline-flex items-center gap-2 bg-accent-amber/10 rounded-full px-3 py-1 mb-4">
           <span className="w-1.5 h-1.5 rounded-full bg-accent-amber animate-pulse-live" />
-          <span className="text-[10px] text-accent-amber font-bold uppercase tracking-widest">What to watch today</span>
+          <span className="text-xs text-accent-amber font-bold uppercase tracking-widest">What to watch today</span>
         </div>
         <ul className="space-y-2 max-w-2xl">
           {data.watch.map((w, i) => (

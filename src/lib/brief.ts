@@ -49,6 +49,8 @@ export interface Brief {
   corrected?: string;
   /** Set when this brief repeats an earlier day's (the feed had not moved); that day is the canonical page. */
   duplicateOf?: string;
+  /** Set (YYYY-MM-DD) when the brief was written later from that day's archived headlines. */
+  backfilled?: string;
 }
 
 const DIR = path.join(process.cwd(), ".data", "briefs");
@@ -145,19 +147,21 @@ function pct(q?: Quote): string {
   return `${q.price.toFixed(2)} (${sign}${q.changePct.toFixed(1)}% on the day)`;
 }
 
-function gatherContext(date: string): { prompt: string; sources: BriefSource[] } | null {
-  const news = dbGet<{ blog: Headline[]; ticker: Headline[] }>("news");
-  const prices = dbGet<PricesShape>("prices");
+interface Archive { headlines: Headline[]; prices: PricesShape }
+
+function gatherContext(date: string, archive?: Archive): { prompt: string; sources: BriefSource[] } | null {
+  const news = archive ? null : dbGet<{ blog: Headline[]; ticker: Headline[] }>("news");
+  const prices = archive ? archive.prices : dbGet<PricesShape>("prices");
   const firesAt = dbGet<number>("fires:at") ?? 0;
-  const fires = Date.now() - firesAt < 36 * 3600 * 1000 ? dbGet<unknown[]>("fires") : null;
-  const strait = dbGet<{ status?: string; oilFlow?: string }>("derived:shipping");
-  const headlines = [...(news?.ticker ?? []), ...(news?.blog ?? [])]
+  const fires = archive ? null : Date.now() - firesAt < 36 * 3600 * 1000 ? dbGet<unknown[]>("fires") : null;
+  const strait = archive ? null : dbGet<{ status?: string; oilFlow?: string }>("derived:shipping");
+  const headlines = (archive ? archive.headlines : [...(news?.ticker ?? []), ...(news?.blog ?? [])])
     .filter((h, i, arr) => h.title && arr.findIndex((x) => x.title === h.title) === i)
     .slice(0, 35);
   if (headlines.length < 5 || !prices) return null;
 
   const start = new Date("2026-02-28T00:00:00Z").getTime();
-  const day = Math.max(1, Math.ceil((Date.now() - start) / 86400000));
+  const day = Math.max(1, Math.ceil((new Date(`${date}T12:00:00Z`).getTime() - start) / 86400000));
   const previous = listBriefs().find((b) => b.date < date);
 
   const lines: string[] = [];
@@ -167,7 +171,8 @@ function gatherContext(date: string): { prompt: string; sources: BriefSource[] }
   if (fires?.length) lines.push(`NASA FIRMS: ${fires.length} thermal hotspots detected in the Middle East in the last 24 hours.`);
   if (previous) lines.push(`Yesterday's brief (${previous.dateLabel}) was titled "${previous.title}": ${previous.summary}`);
   lines.push("");
-  lines.push("Headlines from the last 24 hours (newest first), from GDELT:");
+  if (archive) lines.push(`This brief is written after the fact from the archived headlines of ${dateLabel(date)}; write it in the past tense of that day and do not mention today.`);
+  lines.push(archive ? `Headlines published on ${dateLabel(date)}, from the GDELT archive:` : "Headlines from the last 24 hours (newest first), from GDELT:");
   headlines.forEach((h, i) => {
     lines.push(`${i + 1}. [${h.source ?? "unknown"}] ${h.title}${h.body ? ` — ${h.body.slice(0, 200)}` : ""}${h.url ? ` <${h.url}>` : ""}`);
   });
@@ -185,6 +190,7 @@ Write today's brief from ONLY the material below. Rules:
 - Use the market numbers exactly as given. Do not invent figures, casualties, or quotes.
 - If the headlines are thin or unrelated to the conflict, say the day was quiet and keep it short rather than padding.
 - 450 to 650 words in total across the sections.
+- Do not re-explain what the Strait of Hormuz is or what the site does; readers know. Lead each section with what changed since yesterday.
 
 Return STRICT JSON only, no markdown fences, with exactly this shape:
 {
@@ -249,8 +255,8 @@ function words(b: { summary: string; sections: BriefSection[] }): number {
 
 // ─── Generation ──────────────────────────────────────────────────────
 
-async function generate(date: string): Promise<Brief> {
-  const ctx = gatherContext(date);
+async function generate(date: string, archive?: Archive): Promise<Brief> {
+  const ctx = gatherContext(date, archive);
   if (!ctx) throw new Error("not enough live data to write a brief yet");
   let out = await askModel(ctx.prompt);
   if (words(out) < 320) {
@@ -270,6 +276,7 @@ async function generate(date: string): Promise<Brief> {
     readingTime: `${Math.max(2, Math.round(words(out) / 220))} min read`,
     generatedAt: new Date().toISOString(),
     model: MODEL,
+    ...(archive ? { backfilled: todayInToronto() } : {}),
   };
   fs.mkdirSync(DIR, { recursive: true });
   const tmp = fileFor(date) + ".tmp";
@@ -307,6 +314,57 @@ export async function ensureTodaysBrief(opts: { force?: boolean; regenerate?: bo
   } finally {
     g.__briefGenerating = false;
   }
+}
+
+/** Price on a past day from the stored 60-day histories, with the move against the previous close. */
+function archivedPrices(date: string): PricesShape {
+  const quote = (symbol: string): Quote | undefined => {
+    const hist = dbGet<{ time: string; value: number }[]>(`history:${symbol}`) ?? [];
+    const idx = hist.findIndex((p) => p.time.slice(0, 10) >= date);
+    const at = idx >= 0 ? hist[idx] : null;
+    const prev = idx > 0 ? hist[idx - 1] : null;
+    if (!at || at.time.slice(0, 10) > date && !prev) return undefined;
+    const price = at.time.slice(0, 10) === date ? at.value : (prev?.value ?? at.value);
+    const base = at.time.slice(0, 10) === date ? prev?.value : (idx > 1 ? hist[idx - 2].value : undefined);
+    const change = base ? price - base : 0;
+    return { price, change, changePct: base ? (change / base) * 100 : 0 };
+  };
+  return { oil: { brent: quote("BZ=F"), wti: quote("CL=F") }, gasoline: quote("RB=F"), naturalGas: quote("NG=F"), gold: quote("GC=F") };
+}
+
+/** English headlines GDELT saw on that day, about the conflict. */
+async function archivedHeadlines(date: string): Promise<Headline[]> {
+  const d = date.replace(/-/g, "");
+  const query = "(iran OR hormuz OR \"persian gulf\" OR tehran) sourcelang:english";
+  const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&maxrecords=120&format=json&sort=DateDesc&startdatetime=${d}000000&enddatetime=${d}235959`;
+  const res = await fetch(url, { headers: { "User-Agent": "CrisisWatch/1.0 (https://www.crisiswatch.ca)", Accept: "application/json" } });
+  if (!res.ok) throw new Error(`GDELT archive ${res.status}`);
+  const data = (await res.json()) as { articles?: { url: string; title: string; seendate: string; domain: string; language: string }[] };
+  const seen = new Set<string>();
+  const out: Headline[] = [];
+  for (const a of data.articles ?? []) {
+    if (!a.title || !a.url || a.language !== "English") continue;
+    const key = a.title.toLowerCase().replace(/[^a-z0-9 ]/g, "").slice(0, 60);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ title: a.title.trim(), url: a.url, source: a.domain.replace(/^www\./, ""), time: a.seendate });
+  }
+  return out.slice(0, 35);
+}
+
+/**
+ * Writes the brief for a past day that has none, from the GDELT archive and the stored price history.
+ * The page says it was written later. Never replaces an existing brief.
+ */
+export async function backfillBrief(date: string): Promise<Brief> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date >= todayInToronto()) throw new Error("backfill needs a past date");
+  const existing = getBrief(date);
+  if (existing) return existing;
+  const headlines = await archivedHeadlines(date);
+  if (headlines.length < 5) throw new Error(`only ${headlines.length} archived headlines for ${date}`);
+  const brief = await generate(date, { headlines, prices: archivedPrices(date) });
+  void pingIndexNow([`${SITE}/brief/${date}`, `${SITE}/brief`, `${SITE}/timeline`]);
+  return brief;
 }
 
 /** Plain text of a brief, for /llms-full.txt and search snippets. */

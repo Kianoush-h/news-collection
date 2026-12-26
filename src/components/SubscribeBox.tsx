@@ -52,7 +52,7 @@ export default function SubscribeBox({ source = "site", compact = false }: { sou
           </svg>
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold tracking-tight">Get the daily brief by email</h3>
+          <h2 className="text-sm font-bold tracking-tight">Get the daily brief by email</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-light">
             One email a morning: what happened overnight, where oil and gas went, what to watch. Free, no tracking pixels, unsubscribe in one click.
           </p>
@@ -78,7 +78,7 @@ export default function SubscribeBox({ source = "site", compact = false }: { sou
                   {state === "busy" ? "Adding…" : "Subscribe"}
                 </button>
               </div>
-              <label className="flex items-start gap-2 text-[11px] leading-snug text-muted-light">
+              <label className="flex items-start gap-2 text-xs leading-snug text-muted-light">
                 <input
                   type="checkbox"
                   checked={consent}

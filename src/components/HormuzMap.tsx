@@ -49,8 +49,8 @@ export default function HormuzMap() {
     <div className="glass-card overflow-hidden">
       <div className="px-5 py-4 border-b border-card-border flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h3 className="text-sm font-bold">Strait of Hormuz: the chokepoint and the terminals behind it</h3>
-          <p className="text-[11px] text-muted mt-0.5">
+          <h2 className="text-sm font-bold">Strait of Hormuz: the chokepoint and the terminals behind it</h2>
+          <p className="text-xs text-muted mt-0.5">
             Tanker lane coloured by the modelled status ({meta?.straitStatus?.status ?? "—"}); orange dots are NASA FIRMS heat detections in the Gulf, last 24 h
           </p>
         </div>
@@ -63,12 +63,12 @@ export default function HormuzMap() {
           Live vessel positions on MarineTraffic ↗
         </a>
       </div>
-      <div className="px-5 py-2 border-b border-card-border flex flex-wrap items-center gap-4 text-[10px] text-muted">
+      <div className="px-5 py-2 border-b border-card-border flex flex-wrap items-center gap-4 text-xs text-muted">
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: COLOR.chokepoint }} /> Chokepoint</span>
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: COLOR.terminal }} /> Export terminal</span>
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: COLOR.port }} /> Port / naval base</span>
         <span className="flex items-center gap-1.5"><span className="w-4 h-0.5" style={{ background: laneColor }} /> Tanker lane</span>
-        <span className="ml-auto font-mono text-[9px]">{fires.length} heat detections in view</span>
+        <span className="ml-auto font-mono text-xs">{fires.length} heat detections in view</span>
       </div>
       <MapContainer center={[26.4, 53.0]} zoom={6} style={{ height: 480 }} scrollWheelZoom={false}>
         <TileLayer

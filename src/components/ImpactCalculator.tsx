@@ -121,7 +121,7 @@ export default function ImpactCalculator() {
       <div className="relative p-8">
         {/* Header */}
         <div className="text-center mb-6">
-          <h3 className="text-lg font-bold mb-2">How Does This Affect You?</h3>
+          <h2 className="text-lg font-bold mb-2">How Does This Affect You?</h2>
           <p className="text-sm text-muted max-w-md mx-auto">
             Enter your ZIP code or city to see personalized crisis impact data.
           </p>
@@ -166,7 +166,7 @@ export default function ImpactCalculator() {
                 <span className="text-sm font-semibold">{result.location}</span>
               </div>
               <div className="flex items-center justify-center gap-2">
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${riskColor}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${riskColor}`}>
                   {result.riskLevel} impact
                 </span>
               </div>
@@ -222,7 +222,7 @@ export default function ImpactCalculator() {
         {/* Hint */}
         {!result && !loading && (
           <div className="text-center">
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               Try: <button onClick={() => { setQuery("10001"); }} className="text-accent-blue hover:underline">10001</button>
               {" "}<button onClick={() => { setQuery("90210"); }} className="text-accent-blue hover:underline">90210</button>
               {" "}<button onClick={() => { setQuery("Miami"); }} className="text-accent-blue hover:underline">Miami</button>
@@ -255,10 +255,10 @@ function ImpactCard({
         <div className="w-7 h-7 rounded-lg bg-white/[0.05] flex items-center justify-center text-muted-light">
           {icon}
         </div>
-        <span className="text-[10px] text-muted uppercase tracking-wider font-semibold">{label}</span>
+        <span className="text-xs text-muted uppercase tracking-wider font-semibold">{label}</span>
       </div>
       <div className="text-lg font-bold font-mono tabular-nums">{value}</div>
-      <div className={`text-[10px] mt-1 ${detailColor}`}>{detail}</div>
+      <div className={`text-xs mt-1 ${detailColor}`}>{detail}</div>
     </div>
   );
 }

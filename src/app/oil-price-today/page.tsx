@@ -120,7 +120,7 @@ export default function OilPriceTodayPage() {
       <Breadcrumbs items={[{ name: "Oil & Energy", href: "/oil-energy" }, { name: "Oil price today", href: "/oil-price-today" }]} />
 
       <header>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-accent-amber mb-2">Updated every 5 minutes</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-accent-amber mb-2">Updated every 5 minutes</p>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Brent crude oil price today, {dateLabel(today)}</h1>
         <p className="text-muted text-sm mt-2 max-w-2xl">
           The number, how it got here over the week and the month, and what moved it, in one page. Day {day} of the Iran-US conflict.
@@ -129,7 +129,7 @@ export default function OilPriceTodayPage() {
 
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Today's prices">
         <div className="glass-card p-5 border-accent-amber/30">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Brent crude</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Brent crude</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{fmt(brent?.price)}</div>
           {brent && (
             <div className={`mt-1 text-sm font-semibold tabular-nums ${brent.change >= 0 ? "text-accent-red" : "text-accent-green"}`}>
@@ -138,7 +138,7 @@ export default function OilPriceTodayPage() {
           )}
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">WTI crude</div>
+          <div className="text-xs uppercase tracking-widest text-muted">WTI crude</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{fmt(wti?.price)}</div>
           {wti && (
             <div className={`mt-1 text-sm font-semibold tabular-nums ${wti.change >= 0 ? "text-accent-red" : "text-accent-green"}`}>
@@ -147,12 +147,12 @@ export default function OilPriceTodayPage() {
           )}
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Brent, this week</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Brent, this week</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{w7 ? signedPct(w7.pct) : "—"}</div>
           {w7 && <div className="mt-1 text-sm text-muted tabular-nums">{signed(w7.abs)} over 5 trading days</div>}
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Brent, this month</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Brent, this month</div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{m30 ? signedPct(m30.pct) : "—"}</div>
           {m30 && <div className="mt-1 text-sm text-muted tabular-nums">{signed(m30.abs)} over 21 trading days</div>}
         </div>
@@ -165,19 +165,19 @@ export default function OilPriceTodayPage() {
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">60-day range</div>
+          <div className="text-xs uppercase tracking-widest text-muted">60-day range</div>
           <div className="mt-2 text-lg font-bold tabular-nums">
             {low60 != null ? fmt(low60) : "—"} <span className="text-muted font-normal">to</span> {high60 != null ? fmt(high60) : "—"}
           </div>
           <p className="text-xs text-muted mt-1">Lowest and highest daily close of the last 60 days.</p>
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Brent minus WTI</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Brent minus WTI</div>
           <div className="mt-2 text-lg font-bold tabular-nums">{spread != null ? signed(spread) : "—"}</div>
           <p className="text-xs text-muted mt-1">The gap widens when the seaborne market is under more stress than the US inland market.</p>
         </div>
         <div className="glass-card p-5">
-          <div className="text-[10px] uppercase tracking-widest text-muted">Gasoline futures</div>
+          <div className="text-xs uppercase tracking-widest text-muted">Gasoline futures</div>
           <div className="mt-2 text-lg font-bold tabular-nums">{prices?.gasoline ? `${fmt(prices.gasoline.price)} / gal` : "—"}</div>
           <p className="text-xs text-muted mt-1">
             RBOB, the wholesale gasoline contract. See{" "}

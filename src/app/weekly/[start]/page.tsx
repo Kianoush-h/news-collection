@@ -59,7 +59,7 @@ function PriceCell({ name, p, unit = "$" }: { name: string; p: WeeklyPrice | nul
   const up = p.pct >= 0;
   return (
     <div className="rounded-xl border border-card-border bg-card-bg px-4 py-3">
-      <div className="text-[10px] uppercase tracking-widest text-muted">{name}</div>
+      <div className="text-xs uppercase tracking-widest text-muted">{name}</div>
       <div className="mt-1 text-sm font-mono tabular-nums">
         {unit}{p.start.toFixed(2)} <span className="text-muted">to</span> {unit}{p.end.toFixed(2)}
       </div>
@@ -107,7 +107,7 @@ export default async function WeeklyPage({ params }: PageProps) {
       </div>
 
       <header className="space-y-4 mb-8">
-        <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-widest text-muted font-semibold">
+        <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-muted font-semibold">
           <span className="px-2 py-0.5 rounded-full bg-accent-amber/10 text-accent-amber">Weekly recap</span>
           <span>·</span>
           <span>{w.label}</span>
@@ -121,7 +121,7 @@ export default async function WeeklyPage({ params }: PageProps) {
       </header>
 
       <section className="mb-8 rounded-2xl border border-card-border bg-card-bg p-5">
-        <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">Key points</h2>
+        <h2 className="text-xs uppercase tracking-widest text-muted font-bold">Key points</h2>
         <ul className="mt-3 space-y-2 text-[15px] text-foreground/90">
           {w.keyPoints.map((k) => (
             <li key={k} className="flex gap-3">
@@ -152,7 +152,7 @@ export default async function WeeklyPage({ params }: PageProps) {
       </div>
 
       <section className="mt-10 rounded-2xl border border-card-border bg-card-bg p-5">
-        <h2 className="text-[10px] uppercase tracking-widest text-muted font-bold">The week&apos;s daily briefs</h2>
+        <h2 className="text-xs uppercase tracking-widest text-muted font-bold">The week&apos;s daily briefs</h2>
         <ul className="mt-3 space-y-1.5 text-sm">
           {w.days.map((d) => (
             <li key={d.date} className="flex gap-3">
@@ -163,7 +163,7 @@ export default async function WeeklyPage({ params }: PageProps) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[11px] leading-snug text-muted">
+        <p className="mt-3 text-xs leading-snug text-muted">
           This recap is generated automatically from the briefs above and the price histories on this site, then published without manual editing.
         </p>
       </section>

@@ -27,7 +27,7 @@ export default function Header({ onMenuToggle, initialDay }: HeaderProps) {
         {/* Live Badge */}
         <div className="flex items-center gap-1.5 sm:gap-2 bg-accent-red/10 border border-accent-red/20 rounded-full px-2.5 sm:px-3 py-1.5">
           <span className="w-2 h-2 rounded-full bg-accent-red animate-pulse-live" />
-          <span className="text-[11px] font-bold text-accent-red uppercase tracking-widest">
+          <span className="text-xs font-bold text-accent-red uppercase tracking-widest">
             Live
           </span>
         </div>
@@ -39,7 +39,7 @@ export default function Header({ onMenuToggle, initialDay }: HeaderProps) {
           </span>
         </div>
       </div>
-      <span className="text-[10px] font-mono text-muted tabular-nums">v{version}</span>
+      <span className="text-xs font-mono text-muted tabular-nums">v{version}</span>
     </header>
   );
 }

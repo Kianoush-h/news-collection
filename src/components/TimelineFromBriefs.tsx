@@ -25,15 +25,15 @@ const CHIP: Record<DayKind, string> = {
 };
 
 /** The last days of the conflict, one line per day, from the morning briefs. */
-export default function TimelineFromBriefs({ limit = 14 }: { limit?: number }) {
-  const { data } = useLiveData<{ days: TimelineDay[]; total: number }>(`/api/timeline?limit=${limit}`, 600000);
+export default function TimelineFromBriefs({ limit = 14, initial }: { limit?: number; initial?: { days: TimelineDay[]; total: number } | null }) {
+  const { data } = useLiveData<{ days: TimelineDay[]; total: number }>(`/api/timeline?limit=${limit}`, 600000, initial ?? null);
   const days = data?.days ?? [];
   return (
     <div className="glass-card overflow-hidden">
       <div className="px-5 py-4 border-b border-card-border flex items-baseline justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="text-sm font-bold">Conflict Timeline</h3>
-          <p className="text-[11px] text-muted mt-0.5">One entry per day, from the morning briefs. Each links to the full brief and its sources.</p>
+          <h2 className="text-sm font-bold">Conflict Timeline</h2>
+          <p className="text-xs text-muted mt-0.5">One entry per day, from the morning briefs. Each links to the full brief and its sources.</p>
         </div>
         <Link href="/timeline" className="text-xs text-accent-blue hover:underline">
           All {data?.total ?? ""} days →
@@ -52,7 +52,7 @@ export default function TimelineFromBriefs({ limit = 14 }: { limit?: number }) {
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className="text-xs font-mono text-muted-light tabular-nums">Day {d.day}</span>
                       <span className="text-xs text-muted">{d.dateLabel}</span>
-                      <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${CHIP[d.kind]}`}>{LABEL[d.kind]}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${CHIP[d.kind]}`}>{LABEL[d.kind]}</span>
                     </div>
                     <h4 className="text-sm font-semibold">
                       <Link href={`/brief/${d.date}`} className="hover:text-accent-blue transition-colors">

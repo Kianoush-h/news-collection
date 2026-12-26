@@ -38,9 +38,9 @@ export default function LiveChart({
     <div className="glass-card p-5">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
           {subtitle && (
-            <p className="text-[11px] text-muted mt-0.5">{subtitle}</p>
+            <p className="text-xs text-muted mt-0.5">{subtitle}</p>
           )}
         </div>
         <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ export default function LiveChart({
               <div className="text-lg font-bold font-mono tabular-nums" style={{ color }}>
                 {unit === "$" ? `$${lastValue}` : `${lastValue}${unit}`}
               </div>
-              <div className="text-[10px] text-muted">Latest</div>
+              <div className="text-xs text-muted">Latest</div>
             </div>
           )}
           <ShareButton

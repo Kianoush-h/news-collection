@@ -118,7 +118,7 @@ export default function BlogPage() {
           <h2 className="text-sm font-bold tracking-wide">
             Featured Explainers
           </h2>
-          <span className="text-[10px] text-muted uppercase tracking-widest">
+          <span className="text-xs text-muted uppercase tracking-widest">
             Updated regularly
           </span>
         </div>
@@ -129,7 +129,7 @@ export default function BlogPage() {
               href={`/blog/${a.slug}`}
               className="glass-card p-4 hover:border-accent-blue/40 transition-colors group"
             >
-              <div className="flex items-center gap-2 mb-2 text-[10px] text-muted uppercase tracking-widest">
+              <div className="flex items-center gap-2 mb-2 text-xs text-muted uppercase tracking-widest">
                 <span className="text-accent-blue font-semibold">
                   {a.category}
                 </span>
@@ -168,17 +168,17 @@ export default function BlogPage() {
             <div className="p-5">
               {/* Meta row */}
               <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <span className="text-[10px] font-mono text-muted tabular-nums">
+                <span className="text-xs font-mono text-muted tabular-nums">
                   {formatTime(post.time)}
                 </span>
                 <span className="w-1 h-1 rounded-full bg-card-border" />
-                <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${categoryStyle(post.category)}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${categoryStyle(post.category)}`}>
                   {post.category}
                 </span>
                 {post.source && (
                   <>
                     <span className="w-1 h-1 rounded-full bg-card-border" />
-                    <span className="text-[10px] font-semibold text-accent-blue">
+                    <span className="text-xs font-semibold text-accent-blue">
                       {post.source}
                     </span>
                   </>
@@ -203,7 +203,7 @@ export default function BlogPage() {
 
               {/* Share row */}
               <div className="flex items-center justify-between mt-4 pt-3 border-t border-card-border">
-                <span className="text-[10px] text-muted">
+                <span className="text-xs text-muted">
                   {post.source ?? "Source"}
                 </span>
                 <ShareRow title={`${post.title} — Crisis Watch`} />

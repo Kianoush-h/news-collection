@@ -97,12 +97,12 @@ export default function HomeClient({ initial }: { initial: InitialData }) {
                 {current?.urgency === "breaking" ? "Breaking" : "Live"}
               </span>
               {current && (
-                <span className="text-[10px] font-semibold text-accent-blue">
+                <span className="text-xs font-semibold text-accent-blue">
                   {current.source}
                 </span>
               )}
               {headlines.length > 1 && (
-                <span className="text-[10px] text-muted font-mono ml-auto tabular-nums">
+                <span className="text-xs text-muted font-mono ml-auto tabular-nums">
                   {tickerIdx + 1}/{headlines.length}
                 </span>
               )}
@@ -235,7 +235,7 @@ export default function HomeClient({ initial }: { initial: InitialData }) {
               href={`/blog/${a.slug}`}
               className="glass-card p-4 hover:border-accent-blue/40 transition-colors group"
             >
-              <div className="flex items-center gap-2 mb-2 text-[10px] text-muted uppercase tracking-widest">
+              <div className="flex items-center gap-2 mb-2 text-xs text-muted uppercase tracking-widest">
                 <span className="text-accent-blue font-semibold">{a.category}</span>
                 <span>·</span>
                 <span>{a.readingTime}</span>
@@ -294,7 +294,7 @@ function QuickNav({
           {icon}
         </div>
         <div className="text-sm font-semibold text-foreground">{title}</div>
-        <div className="text-[11px] text-muted mt-0.5">{subtitle}</div>
+        <div className="text-xs text-muted mt-0.5">{subtitle}</div>
       </div>
       <svg className="absolute top-4 right-4 w-4 h-4 text-muted opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
         <path d="M5 12h14M12 5l7 7-7 7" />

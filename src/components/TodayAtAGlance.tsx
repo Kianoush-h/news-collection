@@ -23,8 +23,8 @@ export default function TodayAtAGlance({ initial }: { initial?: Glance | null } 
     <section className="glass-card p-5 border-accent-blue/20" aria-labelledby="glance-title">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-accent-blue">Today at a glance</span>
-          <span className="text-[11px] text-muted">
+          <span className="text-xs font-bold uppercase tracking-widest text-accent-blue">Today at a glance</span>
+          <span className="text-xs text-muted">
             Day {data.day} · {data.dateLabel} · from the morning brief
           </span>
         </div>
@@ -38,7 +38,7 @@ export default function TodayAtAGlance({ initial }: { initial?: Glance | null } 
       <p className="text-sm text-foreground/80 leading-relaxed mt-2">{data.summary}</p>
       <div className="grid md:grid-cols-2 gap-4 mt-4">
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-muted mb-2">Key points</div>
+          <div className="text-xs uppercase tracking-widest text-muted mb-2">Key points</div>
           <ul className="space-y-1.5">
             {data.keyPoints.map((k, i) => (
               <li key={i} className="text-xs text-foreground/85 leading-relaxed flex gap-2">
@@ -50,7 +50,7 @@ export default function TodayAtAGlance({ initial }: { initial?: Glance | null } 
         </div>
         {data.watch.length > 0 && (
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-muted mb-2">What to watch today</div>
+            <div className="text-xs uppercase tracking-widest text-muted mb-2">What to watch today</div>
             <ul className="space-y-1.5">
               {data.watch.map((w, i) => (
                 <li key={i} className="text-xs text-foreground/85 leading-relaxed flex gap-2">
