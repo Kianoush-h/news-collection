@@ -23,7 +23,8 @@ function policy(nonce: string): string {
 
 export function proxy(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").split(":")[0].toLowerCase();
-  const proto = req.headers.get("x-forwarded-proto") ?? "https";
+  // Behind CloudFront the viewer's scheme arrives in CloudFront-Forwarded-Proto; the load balancer's header only describes the edge-to-origin hop.
+  const proto = req.headers.get("cloudfront-forwarded-proto") ?? req.headers.get("x-forwarded-proto") ?? "https";
   const local = host === "localhost" || host === "127.0.0.1" || host === "" || /^10\.|^172\.|^192\.168\./.test(host);
   if (!(local || (host === CANONICAL_HOST && proto === "https"))) {
     // The host is fixed first and the path set on it, so a path like "//evil.example" cannot change the destination.

@@ -3,8 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  // The CloudFront edge in front of the site compresses responses (Brotli); the app sends them plain.
-  compress: false,
   async headers() {
     return [
       {
