@@ -74,13 +74,13 @@ export default function LiveChart({
             />
             <XAxis
               dataKey="time"
-              tick={{ fontSize: 10, fill: "#5a5a72" }}
+              tick={{ fontSize: 12, fill: "#5a5a72" }}
               axisLine={false}
               tickLine={false}
               dy={8}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: "#5a5a72" }}
+              tick={{ fontSize: 12, fill: "#5a5a72" }}
               axisLine={false}
               tickLine={false}
               width={55}
@@ -121,12 +121,12 @@ export default function LiveChart({
             />
             <XAxis
               dataKey="time"
-              tick={{ fontSize: 10, fill: "#5a5a72" }}
+              tick={{ fontSize: 12, fill: "#5a5a72" }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: "#5a5a72" }}
+              tick={{ fontSize: 12, fill: "#5a5a72" }}
               axisLine={false}
               tickLine={false}
               width={55}

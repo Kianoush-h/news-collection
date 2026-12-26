@@ -203,23 +203,23 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             Sources: Google News, BBC, Al Jazeera, GDELT
           </div>
           <div className="flex flex-col gap-1 pt-1">
-            <Link href="/oil-price-today" onClick={onClose} className="block text-xs text-muted hover:text-muted-light transition-colors">
+            <Link href="/oil-price-today" onClick={onClose} className="block py-1 text-xs text-muted hover:text-muted-light transition-colors">
               Oil price today
             </Link>
-            <Link href="/gas-prices-today" onClick={onClose} className="block text-xs text-muted hover:text-muted-light transition-colors">
+            <Link href="/gas-prices-today" onClick={onClose} className="block py-1 text-xs text-muted hover:text-muted-light transition-colors">
               Gas prices today
             </Link>
             <Link
               href="/about"
               onClick={onClose}
-              className="block text-xs text-muted hover:text-muted-light transition-colors"
+              className="block py-1 text-xs text-muted hover:text-muted-light transition-colors"
             >
               About &amp; Methodology
             </Link>
             <Link
               href="/privacy"
               onClick={onClose}
-              className="block text-xs text-muted hover:text-muted-light transition-colors"
+              className="block py-1 text-xs text-muted hover:text-muted-light transition-colors"
             >
               Privacy Policy
             </Link>

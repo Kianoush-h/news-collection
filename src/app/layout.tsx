@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import LayoutShell from "@/components/LayoutShell";
@@ -69,11 +70,13 @@ function daysSinceStart(): number {
   return Math.max(1, Math.ceil((Date.now() - new Date("2026-02-28").getTime()) / 86400000));
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Reading the request makes every page render per request, which the per-request script nonce needs.
+  await headers();
   return (
     <html
       lang="en"
@@ -93,7 +96,6 @@ export default function RootLayout({
               email: "contact@crisiswatch.ca",
               description:
                 "Real-time Iran-US conflict dashboard: oil prices, the Strait of Hormuz, gas prices and a daily brief, built from Google News, BBC and Al Jazeera feeds, GDELT, Yahoo Finance and NASA FIRMS.",
-              sameAs: [],
             }).replace(/</g, "\\u003c"),
           }}
         />

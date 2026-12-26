@@ -4,7 +4,7 @@ import type { InitialData } from "@/lib/initial";
 
 import Link from "next/link";
 import StatCard from "@/components/StatCard";
-import LiveChart from "@/components/LiveChart";
+import LiveChart from "@/components/LiveChartLazy";
 import { IconGas, IconPlane, IconPackage, IconBarChart } from "@/components/Icons";
 import ImpactCalculator from "@/components/ImpactCalculator";
 import ShareButton from "@/components/ShareButton";

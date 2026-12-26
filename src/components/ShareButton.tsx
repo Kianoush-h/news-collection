@@ -187,7 +187,7 @@ export function ShareRow({ title, url, className = "" }: { title: string; url?: 
           href={p.getUrl(title, shareUrl)}
           target="_blank"
           rel="noopener noreferrer"
-          className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-white/[0.05] transition-colors"
+          className="p-2 rounded-lg text-muted hover:text-foreground hover:bg-white/[0.05] transition-colors"
           title={`Share on ${p.name}`}
         >
           {p.icon}

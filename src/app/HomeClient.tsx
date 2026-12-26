@@ -6,7 +6,7 @@ import type { InitialData } from "@/lib/initial";
 import StatCard from "@/components/StatCard";
 import NewsTicker, { type NewsTickerInitial } from "@/components/NewsTicker";
 import TodayAtAGlance from "@/components/TodayAtAGlance";
-import LiveChart from "@/components/LiveChart";
+import LiveChart from "@/components/LiveChartLazy";
 import { IconTarget, IconOil, IconBlock, IconGas, IconShip, IconTrendUp, IconMap } from "@/components/Icons";
 import ShareButton from "@/components/ShareButton";
 import { useLiveData, useFetchOnce } from "@/hooks/useLiveData";

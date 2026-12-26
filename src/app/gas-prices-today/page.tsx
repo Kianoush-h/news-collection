@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import LiveChart from "@/components/LiveChart";
+import LiveChart from "@/components/LiveChartLazy";
 import SubscribeBox from "@/components/SubscribeBox";
 import { dbGet, ensureStarted } from "@/lib/db";
 import { dateLabel, todayInToronto } from "@/lib/brief";
