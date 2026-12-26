@@ -36,7 +36,7 @@ const MAX_KEYS = 5000;
 // Site-wide ceilings per hour, whatever the addresses look like: one on rows added, one on mail sent.
 // Checking and charging are separate, so a refused request never uses up the budget.
 const CEILING_WINDOW_MS = 60 * 60 * 1000;
-const MAX_NEW_ROWS_PER_HOUR = 300;
+const MAX_SUBMISSIONS_PER_HOUR = 300;
 const MAX_MAIL_PER_HOUR = 120;
 const ceilings = { rows: { n: 0, t: 0 }, mail: { n: 0, t: 0 } };
 
@@ -93,13 +93,12 @@ export async function POST(req: NextRequest) {
   }
   if (!body.consent) return NextResponse.json({ error: "Consent is required." }, { status: 400 });
 
-  // Past the hourly ceiling on new rows nothing is written; the answer is retryable and depends on the hour, not the address.
-  const rows = ceiling("rows", MAX_NEW_ROWS_PER_HOUR);
+  // Past the hourly ceiling on submissions nothing is written; the answer is retryable and depends on the hour, not the address.
+  const rows = ceiling("rows", MAX_SUBMISSIONS_PER_HOUR);
   if (rows.reached) return NextResponse.json({ error: "Busy. Try again in a little while." }, { status: 503 });
   let row;
-  let existed;
   try {
-    ({ row, existed } = addSubscriber(String(body.email ?? ""), String(body.source ?? "site").slice(0, 40)));
+    ({ row } = addSubscriber(String(body.email ?? ""), String(body.source ?? "site").slice(0, 40)));
   } catch {
     return NextResponse.json({ error: "That does not look like an email address." }, { status: 400 });
   }
@@ -109,7 +108,7 @@ export async function POST(req: NextRequest) {
   // A confirmation goes out only when the per-address cooldown allows it.
   // The site-wide ceiling is checked first, so a refused send does not start the per-address cooldown;
   // the answer stays the same either way.
-  if (!existed) rows.charge();
+  rows.charge(); // every valid submission counts, so the ceiling reveals nothing about which addresses exist
   const mail = ceiling("mail", MAX_MAIL_PER_HOUR);
   if (!row.confirmed && !mail.reached && markConfirmationSent(row.token)) {
     mail.charge();
