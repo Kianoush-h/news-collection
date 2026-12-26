@@ -9,11 +9,23 @@ export const dynamic = "force-dynamic";
  * appends the real client address as the LAST entry of X-Forwarded-For;
  * anything the client put in the header itself comes before it.
  */
+/**
+ * The visitor's address behind CloudFront and the load balancer. CloudFront states it in
+ * CloudFront-Viewer-Address ("ip:port", IPv6 included); failing that, the entry the edge appended to
+ * X-Forwarded-For is the last one, so the visitor is the one before it. Only the edge can reach the
+ * load balancer, so these headers cannot be forged by a direct caller.
+ */
 function clientIp(req: NextRequest): string {
+  const viewer = req.headers.get("cloudfront-viewer-address");
+  if (viewer) {
+    const ip = viewer.replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+    if (ip) return ip;
+  }
   const xff = req.headers.get("x-forwarded-for");
   if (xff) {
     const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
-    if (parts.length) return parts[parts.length - 1];
+    if (parts.length >= 2) return parts[parts.length - 2];
+    if (parts.length) return parts[0];
   }
   return "unknown";
 }
