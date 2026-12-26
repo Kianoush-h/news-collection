@@ -12,12 +12,12 @@ export const dynamic = "force-dynamic";
 
 /** Cuts on a word boundary so the snippet never ends mid-word. */
 function shortText(text: string, max = 155): string {
-  const clean = text.replace(/\s+/g, " ").replace(/([a-z]{2,}[.!?])([A-Z])/g, "$1 $2").trim();
+  const clean = text.replace(/,? according to [a-z0-9.-]+\.(?:com|net|org|tv|ir|co\.uk|ca)\b/gi, "").replace(/\s+/g, " ").replace(/([a-z]{2,}[.!?])([A-Z])/g, "$1 $2").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   // Prefer a whole sentence; fall back to a word boundary.
   const sentence = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
-  if (sentence > max - 75) return cut.slice(0, sentence + 1);
+  if (sentence > max - 95) return cut.slice(0, sentence + 1);
   const space = cut.lastIndexOf(" ");
   return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
 }
@@ -29,7 +29,7 @@ function shortDate(date: string): string {
 
 /** A brief written later carries the day it was actually written; the rest went out at 06:00 Toronto. */
 function publishedAt(b: Brief): string {
-  return `${b.date}T11:00:00Z`;
+  return b.backfilled ? b.generatedAt : `${b.date}T11:00:00Z`;
 }
 
 /** A corrected brief was last modified on the correction day. */
@@ -49,8 +49,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const path = `/brief/${b.date}`;
   // Full headline, never cut mid-phrase; the date rides along only when the whole thing stays short.
   const head = b.seoTitle ?? b.title;
-  const dated = `${head} · ${shortDate(b.date)}`;
-  const title = { absolute: dated.length <= 62 ? dated : head };
+  const day = shortDate(b.date);
+  const room = 64 - day.length - 3;
+  const fitted = head.length <= room ? head : head.slice(0, room).replace(/\s+\S*$/, "").replace(/[,:;\s-]+$/, "");
+  const title = { absolute: `${fitted} · ${day}` };
   const base = b.summary.length < 110 && b.keyPoints[0] ? `${b.summary} ${b.keyPoints[0]}` : b.summary;
   // A summary another day also uses gets the date in front, so every page describes itself.
   const twin = listBriefs().some((o) => o.date !== b.date && o.summary.slice(0, 80) === b.summary.slice(0, 80));
@@ -112,6 +114,12 @@ export default async function BriefPage({ params }: PageProps) {
           <span className="px-2 py-0.5 rounded-full bg-accent-red/10 text-accent-red">Daily brief</span>
           <span>·</span>
           <time dateTime={b.date}>{b.dateLabel}</time>
+          {b.backfilled && (
+            <>
+              <span>·</span>
+              <span>Published <time dateTime={b.generatedAt}>{dateLabel(b.backfilled)}</time></span>
+            </>
+          )}
           <span>·</span>
           <span>{b.readingTime}</span>
         </div>

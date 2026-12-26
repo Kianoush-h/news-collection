@@ -17,12 +17,12 @@ function publishedAt(end: string): string {
 }
 
 function shortText(text: string, max = 155): string {
-  const clean = text.replace(/\s+/g, " ").replace(/([a-z]{2,}[.!?])([A-Z])/g, "$1 $2").trim();
+  const clean = text.replace(/,? according to [a-z0-9.-]+\.(?:com|net|org|tv|ir|co\.uk|ca)\b/gi, "").replace(/\s+/g, " ").replace(/([a-z]{2,}[.!?])([A-Z])/g, "$1 $2").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   // Prefer a whole sentence; fall back to a word boundary.
   const sentence = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
-  if (sentence > max - 75) return cut.slice(0, sentence + 1);
+  if (sentence > max - 95) return cut.slice(0, sentence + 1);
   const space = cut.lastIndexOf(" ");
   return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
 }
@@ -39,7 +39,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // The week label leads so it survives in search results; the headline follows in full.
   const weekOf = new Date(`${w.start}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const head = w.seoTitle ?? w.title;
-  const title = { absolute: `${head} · Week of ${weekOf}`.length <= 64 ? `${head} · Week of ${weekOf}` : `${head} · ${weekOf}` };
+  const year = w.start.slice(0, 4);
+  const label = `Week of ${weekOf}, ${year}`;
+  const room = 64 - label.length - 3;
+  const fitted = head.length <= room ? head : head.slice(0, room).replace(/\s+\S*$/, "").replace(/[,:;\s-]+$/, "");
+  const title = { absolute: `${fitted} · ${label}` };
   const desc = shortText(w.summary.length < 110 && w.keyPoints?.[0] ? `${w.summary} ${w.keyPoints[0]}` : w.summary);
   return {
     title,

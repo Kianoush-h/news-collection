@@ -45,6 +45,15 @@ const tag = (xml: string, name: string): string => {
   return m ? decode(m[1]) : "";
 };
 
+/** Outlet names glued to a headline ("… - Outlet", "Outlet..Headline") go. */
+export function tidyTitle(title: string): string {
+  let t = title.replace(/\s+/g, " ").trim();
+  const dash = t.lastIndexOf(" - ");
+  if (dash > 20 && t.length - dash <= 45 && !/\d/.test(t.slice(dash + 3))) t = t.slice(0, dash).trim();
+  t = t.replace(/^[A-Z][\w' ]{2,30}\.\.\s*/, "");
+  return t;
+}
+
 /** Parses the <item>s of an RSS 2.0 feed without a dependency. */
 export function parseRss(xml: string, feedName: string): Headline[] {
   const items = xml.split(/<item[\s>]/i).slice(1);
@@ -61,6 +70,7 @@ export function parseRss(xml: string, feedName: string): Headline[] {
       if (!tag(item, "source")) source = title.slice(dash + 3).trim();
       title = title.slice(0, dash).trim();
     }
+    title = tidyTitle(title);
     const when = pub ? new Date(pub) : new Date();
     if (!title || !link || Number.isNaN(when.getTime())) continue;
     out.push({ title, url: link.trim(), source: source.replace(/^www\./, "").slice(0, 40), at: when.toISOString() });

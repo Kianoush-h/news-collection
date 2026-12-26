@@ -1,6 +1,6 @@
 import YahooFinance from "yahoo-finance2";
 import { cached } from "./cache";
-import { fetchRssHeadlines, isRelevant, dedupeStories, relativeTime as relTime, type Headline } from "./news-sources";
+import { fetchRssHeadlines, isRelevant, dedupeStories, tidyTitle, relativeTime as relTime, type Headline } from "./news-sources";
 import { resolveGoogleNewsLinks } from "./resolve-google-news";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
@@ -275,7 +275,7 @@ async function fetchGdeltHeadlines(): Promise<Headline[]> {
     const articles: GdeltArticle[] = data.articles ?? [];
     return articles
       .filter((a) => a.language === "English" && a.title && a.url)
-      .map((a) => ({ title: a.title.trim(), url: a.url, source: domainToSource(a.domain), at: parseGdeltDate(a.seendate).toISOString() }));
+      .map((a) => ({ title: tidyTitle(a.title), url: a.url, source: domainToSource(a.domain), at: parseGdeltDate(a.seendate).toISOString() }));
   } catch (e) {
     console.error("GDELT fetch failed:", e instanceof Error ? e.message : String(e));
     return [];

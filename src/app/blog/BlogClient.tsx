@@ -191,7 +191,7 @@ export default function BlogPage({ initial }: { initial?: BlogInitial } = {}) {
               {/* Title */}
               <h3 className="text-base font-bold leading-snug mb-2">
                 {post.url ? (
-                  <a href={post.url} target="_blank" rel={/news\.google\.com/.test(post.url) ? "noopener noreferrer nofollow" : "noopener noreferrer"} className="hover:text-accent-blue transition-colors">
+                  <a href={post.url} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-accent-blue transition-colors">
                     {post.title}
                   </a>
                 ) : (

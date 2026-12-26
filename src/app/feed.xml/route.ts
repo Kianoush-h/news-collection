@@ -40,7 +40,7 @@ export async function GET() {
 
   for (const w of listWeekly().slice(0, 12)) {
     const url = `${baseUrl}/weekly/${w.start}`;
-    const published = new Date(`${w.start}T11:00:00Z`);
+    const published = new Date(`${w.start}T12:00:00Z`);
     published.setUTCDate(published.getUTCDate() + 7);
     items.push({ at: published.getTime(), xml: `    <item>
       <title>${escape(`Weekly recap, ${w.label}: ${w.title}`)}</title>
@@ -54,11 +54,11 @@ export async function GET() {
 
   for (const a of articles) {
     const url = `${baseUrl}/blog/${a.slug}`;
-    items.push({ at: new Date(`${a.dateModified}T12:00:00Z`).getTime(), xml: `    <item>
+    items.push({ at: new Date(`${a.datePublished}T12:00:00Z`).getTime(), xml: `    <item>
       <title>${escape(a.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <pubDate>${rfc822(`${a.dateModified}T12:00:00Z`)}</pubDate>
+      <pubDate>${rfc822(`${a.datePublished}T12:00:00Z`)}</pubDate>
       <category>${escape(a.category)}</category>
       <description>${escape(a.description)}</description>
     </item>` });
