@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { addSubscriber, markConfirmationSent } from "@/lib/subscribers";
 import { sendConfirmation } from "@/lib/mail";
@@ -10,23 +11,17 @@ export const dynamic = "force-dynamic";
  * anything the client put in the header itself comes before it.
  */
 /**
- * The visitor's address behind CloudFront and the load balancer. CloudFront states it in
- * CloudFront-Viewer-Address ("ip:port", IPv6 included); failing that, the entry the edge appended to
- * X-Forwarded-For is the last one, so the visitor is the one before it. Only the edge can reach the
- * load balancer, so these headers cannot be forged by a direct caller.
+ * The visitor's address behind CloudFront and the load balancer. The load balancer appends the edge's
+ * address to X-Forwarded-For and the edge appends the visitor's just before it, so the second-to-last
+ * entry is the visitor; anything earlier is whatever the visitor sent and is ignored. The load balancer's
+ * security group admits only CloudFront, so a direct caller cannot pose as the edge.
  */
 function clientIp(req: NextRequest): string {
-  const viewer = req.headers.get("cloudfront-viewer-address");
-  if (viewer) {
-    const ip = viewer.replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
-    if (ip) return ip;
-  }
-  const xff = req.headers.get("x-forwarded-for");
-  if (xff) {
-    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
-    if (parts.length >= 2) return parts[parts.length - 2];
-    if (parts.length) return parts[0];
-  }
+  const xff = (req.headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const fromChain = xff.length >= 2 ? xff[xff.length - 2] : xff[xff.length - 1];
+  if (fromChain && isIP(fromChain)) return fromChain;
+  const viewer = (req.headers.get("cloudfront-viewer-address") ?? "").replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+  if (viewer && isIP(viewer)) return viewer;
   return "unknown";
 }
 
