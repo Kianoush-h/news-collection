@@ -502,7 +502,7 @@ export const newArticles: Article[] = [
     shortTitle: "Brent vs WTI: Why the Benchmarks Split in a Gulf Crisis",
     title: "Brent vs WTI: Why the Two Oil Benchmarks Split During a Gulf Crisis",
     description:
-      "Brent and WTI usually move together. When the Strait of Hormuz is at risk they pull apart. What each benchmark measures, why the gap opens, and what it tells you.",
+      "Why Brent and WTI drift apart when the Gulf is in crisis: what each benchmark prices, who buys it, and how the spread moves.",
     datePublished: "2026-12-25",
     dateModified: "2026-12-25",
     readingTime: "6 min read",
@@ -589,7 +589,7 @@ export const newArticles: Article[] = [
     shortTitle: "The Cape of Good Hope Detour: What It Costs Tankers",
     title: "The Cape of Good Hope Detour: What Rerouting Tankers Around Africa Costs",
     description:
-      "When the Strait of Hormuz or the Red Sea is unsafe, tankers sail around Africa. How many extra miles and days that adds, what it costs per voyage, and why it tightens oil supply even before any barrel is lost.",
+      "What sending tankers around the Cape of Good Hope costs: extra days at sea, fuel, charter rates and the knock-on effect on oil prices.",
     datePublished: "2026-12-25",
     dateModified: "2026-12-25",
     readingTime: "6 min read",
@@ -674,7 +674,7 @@ export const newArticles: Article[] = [
     shortTitle: "Tanker War-Risk Insurance in a Gulf Crisis",
     title: "Tanker War-Risk Insurance: How a Gulf Crisis Prices Itself Into Every Cargo",
     description:
-      "Ships do not stop sailing because a strait is dangerous. They stop when the insurance says so. How war-risk cover works, how fast premiums move in a crisis, and why the London insurance market can close a waterway without a single shot.",
+      "How war-risk insurance for Gulf tankers is priced, why premiums jump within hours of an attack, and how that cost reaches every cargo.",
     datePublished: "2026-12-25",
     dateModified: "2026-12-25",
     readingTime: "7 min read",

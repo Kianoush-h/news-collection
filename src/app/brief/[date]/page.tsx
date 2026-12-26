@@ -28,6 +28,14 @@ function shortText(text: string, max = 155): string {
   return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
 }
 
+/** The description: whole sentences when they fit, otherwise the first key point if it reads as one. */
+function describe(text: string, keyPoint?: string): string {
+  const d = shortText(text);
+  if (!d.endsWith("…")) return d;
+  const k = keyPoint ? shortText(keyPoint) : "";
+  return k.length >= 70 && !k.endsWith("…") ? k : d;
+}
+
 /** "Dec 25, 2026" */
 function shortDate(date: string): string {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -60,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const base = b.summary.length < 110 && b.keyPoints[0] ? `${b.summary} ${b.keyPoints[0]}` : b.summary;
   // A summary another day also uses gets the date in front, so every page describes itself.
   const twin = listBriefs().some((o) => o.date !== b.date && o.summary.slice(0, 80) === b.summary.slice(0, 80));
-  const desc = shortText(twin ? `${shortDate(b.date)}: ${base}` : base);
+  const desc = describe(twin ? `${shortDate(b.date)}: ${base}` : base, b.keyPoints[0]);
   return {
     title,
     description: desc,

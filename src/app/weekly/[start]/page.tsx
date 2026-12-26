@@ -33,6 +33,14 @@ function shortText(text: string, max = 155): string {
   return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
 }
 
+/** The description: whole sentences when they fit, otherwise the first key point if it reads as one. */
+function describe(text: string, keyPoint?: string): string {
+  const d = shortText(text);
+  if (!d.endsWith("…")) return d;
+  const k = keyPoint ? shortText(keyPoint) : "";
+  return k.length >= 70 && !k.endsWith("…") ? k : d;
+}
+
 interface PageProps {
   params: Promise<{ start: string }>;
 }
@@ -49,7 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const long = `${head} · Week of ${weekOf}, ${year}`;
   const short = `${head} · ${weekOf}, ${year}`;
   const title = { absolute: long.length <= 64 ? long : short.length <= 64 ? short : head };
-  const desc = shortText(w.summary.length < 110 && w.keyPoints?.[0] ? `${w.summary} ${w.keyPoints[0]}` : w.summary);
+  const desc = describe(w.summary.length < 110 && w.keyPoints?.[0] ? `${w.summary} ${w.keyPoints[0]}` : w.summary, w.keyPoints?.[0]);
   return {
     title,
     description: desc,

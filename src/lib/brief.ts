@@ -462,6 +462,35 @@ export async function retitleBriefs(limit = 80): Promise<string[]> {
   return changed;
 }
 
+/** Briefs that list no sources get the day's archived headlines that match their own text (up to five). */
+export async function fillMissingSources(): Promise<string[]> {
+  const done: string[] = [];
+  for (const b of listBriefs()) {
+    if (b.sources.length > 0 || b.date >= todayInToronto()) continue;
+    try {
+      const headlines = await archivedHeadlines(b.date);
+      const text = `${b.title} ${b.summary} ${b.keyPoints.join(" ")} ${b.sections.flatMap((s) => s.paragraphs).join(" ")}`.toLowerCase();
+      const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 4);
+      const scored = headlines
+        .filter((h) => h.url && !/news\.google\.com/.test(h.url))
+        .map((h) => ({ h, score: words(h.title).filter((w) => text.includes(w)).length }))
+        .filter((x) => x.score >= 2)
+        .sort((a, b2) => b2.score - a.score)
+        .slice(0, 5);
+      if (scored.length < 2) continue;
+      const file = fileFor(b.date);
+      const fresh = JSON.parse(fs.readFileSync(file, "utf-8")) as Brief;
+      fresh.sources = scored.map(({ h }) => ({ title: h.title, url: h.url!, source: h.source ?? "" }));
+      fs.writeFileSync(file + ".tmp", JSON.stringify(fresh, null, 1));
+      fs.renameSync(file + ".tmp", file);
+      done.push(b.date);
+    } catch (e) {
+      console.error(`[Brief] sources for ${b.date} failed:`, e instanceof Error ? e.message : e);
+    }
+  }
+  return done;
+}
+
 /** Plain text of a brief, for /llms-full.txt and search snippets. */
 export function briefMarkdown(b: Brief): string {
   const out: string[] = [];
