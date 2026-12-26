@@ -114,7 +114,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const briefPages: MetadataRoute.Sitemap = briefs.map((b) => ({
+  const briefPages: MetadataRoute.Sitemap = briefs.filter((b) => !b.duplicateOf).map((b) => ({
     url: `${baseUrl}/brief/${b.date}`,
     lastModified: new Date(b.corrected ? `${b.corrected}T22:00:00Z` : b.generatedAt),
     changeFrequency: "monthly" as const,

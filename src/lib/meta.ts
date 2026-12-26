@@ -1,6 +1,6 @@
 // Everything the dashboards show about the conflict, computed from the store. Served by /api/meta and
 // rendered straight into the pages, so the numbers are in the HTML a crawler sees.
-import { dbGet, ensureStarted, dbLastRefresh } from "@/lib/db";
+import { dbGet, dbLastRefresh } from "@/lib/db";
 
 const CONFLICT_START = "2026-02-28";
 const BLOCKADE_START = "2026-03-02";

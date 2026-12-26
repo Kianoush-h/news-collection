@@ -47,6 +47,8 @@ export interface Brief {
   model: string;
   /** Set when the figures were corrected after publication (YYYY-MM-DD). */
   corrected?: string;
+  /** Set when this brief repeats an earlier day's (the feed had not moved); that day is the canonical page. */
+  duplicateOf?: string;
 }
 
 const DIR = path.join(process.cwd(), ".data", "briefs");
@@ -250,7 +252,11 @@ function words(b: { summary: string; sections: BriefSection[] }): number {
 async function generate(date: string): Promise<Brief> {
   const ctx = gatherContext(date);
   if (!ctx) throw new Error("not enough live data to write a brief yet");
-  const out = await askModel(ctx.prompt);
+  let out = await askModel(ctx.prompt);
+  if (words(out) < 320) {
+    console.warn(`Brief ${date}: first draft had ${words(out)} words, asking for a fuller one`);
+    out = await askModel(`${ctx.prompt}\n\nThe previous draft was too short. Write at least 450 words across the sections, with concrete figures and names from the material.`);
+  }
   const used = new Set((out.usedHeadlines ?? []).map((n) => n - 1));
   const sources = ctx.sources.filter((_, i) => used.size === 0 || used.has(i)).slice(0, 8);
   const brief: Brief = {

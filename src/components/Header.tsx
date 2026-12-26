@@ -4,11 +4,12 @@ import { useLiveData } from "@/hooks/useLiveData";
 import { version } from "../../package.json";
 
 interface HeaderProps {
+  initialDay?: number;
   onMenuToggle?: () => void;
 }
 
-export default function Header({ onMenuToggle }: HeaderProps) {
-  const { data: meta } = useLiveData<{ dayOfConflict: number }>("/api/meta", 3600000);
+export default function Header({ onMenuToggle, initialDay }: HeaderProps) {
+  const { data: meta } = useLiveData<{ dayOfConflict: number }>("/api/meta", 3600000, initialDay ? { dayOfConflict: initialDay } : null);
 
   return (
     <header className="sticky top-0 z-40 bg-background/70 backdrop-blur-xl border-b border-card-border px-3 sm:px-6 py-3 flex items-center justify-between gap-2">

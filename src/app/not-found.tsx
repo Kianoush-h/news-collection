@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: "Page Not Found",
   description:
     "The page you are looking for could not be found. Return to the Crisis Watch dashboard.",
+  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
+  alternates: {},
 };
 
 export default function NotFound() {

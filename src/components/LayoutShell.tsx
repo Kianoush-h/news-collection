@@ -6,7 +6,7 @@ import Header from "./Header";
 import CookieBanner from "./CookieBanner";
 import Analytics from "./Analytics";
 
-export default function LayoutShell({ children }: { children: React.ReactNode }) {
+export default function LayoutShell({ children, initialDay }: { children: React.ReactNode; initialDay?: number }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const toggleMenu = useCallback(() => {
@@ -21,7 +21,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
     <>
       <Sidebar isOpen={mobileMenuOpen} onClose={closeMenu} />
       <div className="flex-1 min-w-0 flex flex-col lg:ml-[260px]">
-        <Header onMenuToggle={toggleMenu} />
+        <Header onMenuToggle={toggleMenu} initialDay={initialDay} />
         <main className="flex-1 p-4 lg:p-6 overflow-auto">{children}</main>
       </div>
       <CookieBanner />

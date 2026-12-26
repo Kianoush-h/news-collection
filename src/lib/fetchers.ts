@@ -1,6 +1,7 @@
 import YahooFinance from "yahoo-finance2";
 import { cached } from "./cache";
 import { fetchRssHeadlines, isRelevant, dedupeStories, relativeTime as relTime, type Headline } from "./news-sources";
+import { resolveGoogleNewsLinks } from "./resolve-google-news";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
@@ -303,6 +304,13 @@ export async function fetchNews() {
     const before = unique.length;
     unique = dedupeStories(unique);
     if (before !== unique.length) console.log(`News: merged ${before - unique.length} near-duplicate headlines`);
+    // Publisher addresses instead of Google News redirectors, for the stories we are about to show.
+    try {
+      const resolved = await resolveGoogleNewsLinks(unique.slice(0, 40).map((h) => h.url));
+      unique = unique.map((h) => (resolved.has(h.url) ? { ...h, url: resolved.get(h.url)! } : h));
+    } catch (e) {
+      console.warn("News: link resolution skipped", e);
+    }
     if (unique.length === 0) {
       console.error("News: no relevant headlines from any source");
       return { ticker: [], blog: [], error: "no headlines", updatedAt: new Date().toISOString() };

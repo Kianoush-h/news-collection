@@ -62,6 +62,11 @@ export const metadata: Metadata = {
   verification: { google: "Qvbnurig16cXPYTShFcyu2856353dEX9LOcafJXqbos" },
 };
 
+// Day counter for the header, so the server HTML carries the number.
+function daysSinceStart(): number {
+  return Math.max(1, Math.ceil((Date.now() - new Date("2026-02-28").getTime()) / 86400000));
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -148,7 +153,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex bg-background text-foreground">
-        <LayoutShell>{children}</LayoutShell>
+        <LayoutShell initialDay={daysSinceStart()}>{children}</LayoutShell>
       </body>
     </html>
   );

@@ -17,8 +17,12 @@ function publishedAt(end: string): string {
 }
 
 function shortText(text: string, max = 155): string {
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max - 1);
+  const clean = text.replace(/\s+/g, " ").replace(/([.!?])([A-Z])/g, "$1 $2").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  // Prefer a whole sentence; fall back to a word boundary.
+  const sentence = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  if (sentence > max - 75) return cut.slice(0, sentence + 1);
   const space = cut.lastIndexOf(" ");
   return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
 }
@@ -32,7 +36,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const w = getWeekly(start);
   if (!w) return { title: "Recap not found" };
   const path = `/weekly/${w.start}`;
-  const title = { absolute: `${shortText(w.title, 58).replace(/…$/, "")} · Week of ${w.label.replace(/, \d{4}$/, "")}` };
+  // The week label leads so it survives in search results; the headline follows in full.
+  const title = { absolute: `Week of ${w.label.replace(/, \d{4}$/, "")}: ${w.title}` };
   const desc = shortText(w.summary);
   return {
     title,

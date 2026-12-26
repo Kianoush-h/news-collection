@@ -1,5 +1,4 @@
-import { createHash } from "node:crypto";
-import { dbGet, ensureStarted } from "@/lib/db";
+import { ensureStarted } from "@/lib/db";
 import { articlesAll as articles } from "@/lib/articles";
 import { listBriefs } from "@/lib/brief";
 import { listWeekly } from "@/lib/weekly";
@@ -8,15 +7,6 @@ export const dynamic = "force-dynamic";
 
 const baseUrl = "https://www.crisiswatch.ca";
 
-interface BlogPost {
-  id: string;
-  time: string;
-  category: string;
-  title: string;
-  body: string;
-  source?: string;
-  url?: string;
-}
 
 function escape(s: string): string {
   return s
@@ -33,8 +23,6 @@ function rfc822(iso: string): string {
 
 export async function GET() {
   ensureStarted();
-  const news = dbGet<{ blog: BlogPost[] }>("news");
-  const livePosts = (news?.blog ?? []).slice(0, 30);
 
   const items: string[] = [];
 
@@ -74,18 +62,7 @@ export async function GET() {
     </item>`);
   }
 
-  for (const p of livePosts) {
-    const link = p.url ?? `${baseUrl}/blog`;
-    items.push(`    <item>
-      <title>${escape(p.title)}</title>
-      <link>${escape(link)}</link>
-      <guid isPermaLink="false">${escape(p.url ? "u:" + createHash("sha1").update(p.url).digest("hex").slice(0, 24) : p.id)}</guid>
-      <pubDate>${rfc822(p.time)}</pubDate>
-      <category>${escape(p.category)}</category>
-      ${p.source ? `<source url="${baseUrl}/blog">${escape(p.source)}</source>` : ""}
-      <description>${escape(p.body)}</description>
-    </item>`);
-  }
+  // Third-party headlines stay on the site itself; the feed carries only what we write.
 
   const lastBuild = rfc822(new Date().toISOString());
 

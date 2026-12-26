@@ -55,7 +55,7 @@ export default async function ArticlePage({ params }: PageProps) {
 
   const newsArticleJsonLd = {
     "@context": "https://schema.org",
-    "@type": "NewsArticle",
+    "@type": "Article",
     headline: article.title,
     image: [`${SITE_URL}/blog/${article.slug}/opengraph-image`],
     description: article.description,
@@ -107,7 +107,7 @@ export default async function ArticlePage({ params }: PageProps) {
           alt={`${article.title} — Crisis Watch hero illustration`}
           width={1200}
           height={630}
-          loading="eager"
+          loading="lazy"
           decoding="async"
           className="w-full h-auto block"
         />
