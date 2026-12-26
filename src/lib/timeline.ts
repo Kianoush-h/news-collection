@@ -44,7 +44,7 @@ export function timelineFromBrief(b: Brief): TimelineDay {
     day: dayOfConflict(b.date),
     title: b.title,
     summary: b.summary,
-    keyPoints: b.keyPoints.slice(0, 3),
+    keyPoints: (b.keyPoints.filter((k) => !/modelled oil flow|restricted status/i.test(k)).length >= 2 ? b.keyPoints.filter((k) => !/modelled oil flow|restricted status/i.test(k)) : b.keyPoints).slice(0, 3),
     kind: kindOf(`${b.title} ${b.keyPoints.slice(0, 2).join(" ")}`),
     watch,
   };

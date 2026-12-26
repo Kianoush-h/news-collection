@@ -17,7 +17,7 @@ function publishedAt(end: string): string {
 }
 
 function shortText(text: string, max = 155): string {
-  const clean = text.replace(/\s+/g, " ").replace(/([.!?])([A-Z])/g, "$1 $2").trim();
+  const clean = text.replace(/\s+/g, " ").replace(/([a-z]{2,}[.!?])([A-Z])/g, "$1 $2").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   // Prefer a whole sentence; fall back to a word boundary.

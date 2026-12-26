@@ -40,11 +40,13 @@ export async function GET() {
 
   for (const w of listWeekly().slice(0, 12)) {
     const url = `${baseUrl}/weekly/${w.start}`;
-    items.push({ at: new Date(w.generatedAt).getTime(), xml: `    <item>
+    const published = new Date(`${w.start}T11:00:00Z`);
+    published.setUTCDate(published.getUTCDate() + 7);
+    items.push({ at: published.getTime(), xml: `    <item>
       <title>${escape(`Weekly recap, ${w.label}: ${w.title}`)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <pubDate>${rfc822(w.generatedAt)}</pubDate>
+      <pubDate>${rfc822(published.toISOString())}</pubDate>
       <category>Weekly recap</category>
       <description>${escape(w.summary)}</description>
     </item>` });

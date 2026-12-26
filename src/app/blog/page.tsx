@@ -6,7 +6,6 @@ import { SITE_URL } from "@/lib/seo";
 // Rendered on each request so the headlines and the LiveBlogPosting updates are in the HTML.
 export const dynamic = "force-dynamic";
 
-const CONFLICT_START = "2026-02-28";
 
 interface BlogPost {
   id: string;
@@ -16,13 +15,6 @@ interface BlogPost {
   url?: string;
 }
 
-function dayOfConflict(): number {
-  return Math.max(
-    1,
-    Math.ceil((Date.now() - new Date(CONFLICT_START).getTime()) / 86400000),
-  );
-}
-
 export default async function BlogIndexPage() {
   ensureStarted();
   const news = newsView();
@@ -30,29 +22,23 @@ export default async function BlogIndexPage() {
 
   const liveBlogJsonLd = {
     "@context": "https://schema.org",
-    "@type": "LiveBlogPosting",
+    "@type": "CollectionPage",
     "@id": `${SITE_URL}/blog`,
     url: `${SITE_URL}/blog`,
-    headline: `Iran-US Conflict Live Updates — Day ${dayOfConflict()}`,
-    description:
-      "Real-time coverage of the Iran-US war including Strait of Hormuz blockade, oil-market reaction, and diplomatic milestones.",
-    coverageStartTime: `${CONFLICT_START}T00:00:00Z`,
-    publisher: {
-      "@type": "Organization",
-      name: "Crisis Watch",
-      url: SITE_URL,
-      logo: {
-        "@type": "ImageObject",
-        url: `${SITE_URL}/icon`,
-      },
-    },
+    name: "Live headlines on the Iran-US conflict",
+    description: "Headlines from global outlets on the Iran-US conflict, the Strait of Hormuz and the energy markets, refreshed every few minutes.",
     dateModified: news?.updatedAt ?? new Date().toISOString(),
-    liveBlogUpdate: recent.map((p) => ({
-      "@type": "BlogPosting",
-      headline: p.title,
-      datePublished: p.time,
-      url: p.url ?? `${SITE_URL}/blog`,
-    })),
+    isPartOf: { "@type": "WebSite", name: "Crisis Watch", url: SITE_URL },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: recent.length,
+      itemListElement: recent.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: p.url ?? `${SITE_URL}/blog`,
+        name: p.title,
+      })),
+    },
   };
 
   return (

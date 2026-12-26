@@ -19,7 +19,7 @@ async function decode(url) {
     return text.match(/https?:\/\/(?!news\.google)[^"\\\s]+/)?.[0] ?? null;
   } catch { return null; }
 }
-const fixText = (s) => s.replace(/restricted status a modelled/g, "restricted status, with a modelled").replace(/"It possible/g, '"It is possible').replace(/\bIt possible\b/g, "It is possible");
+const fixText = (s) => s.replace(/([a-z]{3,}[.!?])([A-Z][a-z])/g, "$1 $2").replace(/restricted status a modelled/g, "restricted status, with a modelled").replace(/"It possible/g, '"It is possible').replace(/\bIt possible\b/g, "It is possible");
 let n = 0;
 for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort()) {
   const p = path.join(dir, f);

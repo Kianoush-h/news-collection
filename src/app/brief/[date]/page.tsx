@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 /** Cuts on a word boundary so the snippet never ends mid-word. */
 function shortText(text: string, max = 155): string {
-  const clean = text.replace(/\s+/g, " ").replace(/([.!?])([A-Z])/g, "$1 $2").trim();
+  const clean = text.replace(/\s+/g, " ").replace(/([a-z]{2,}[.!?])([A-Z])/g, "$1 $2").trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   // Prefer a whole sentence; fall back to a word boundary.
@@ -51,7 +51,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const head = b.seoTitle ?? b.title;
   const dated = `${head} · ${shortDate(b.date)}`;
   const title = { absolute: dated.length <= 62 ? dated : head };
-  const desc = shortText(b.summary.length < 110 && b.keyPoints[0] ? `${b.summary} ${b.keyPoints[0]}` : b.summary);
+  const base = b.summary.length < 110 && b.keyPoints[0] ? `${b.summary} ${b.keyPoints[0]}` : b.summary;
+  // A summary another day also uses gets the date in front, so every page describes itself.
+  const twin = listBriefs().some((o) => o.date !== b.date && o.summary.slice(0, 80) === b.summary.slice(0, 80));
+  const desc = shortText(twin ? `${shortDate(b.date)}: ${base}` : base);
   return {
     title,
     description: desc,

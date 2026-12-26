@@ -93,7 +93,7 @@ export default async function ArticlePage({ params }: PageProps) {
       <div className="mb-6">
         <Breadcrumbs
           items={[
-            { name: "Live Blog", href: "/blog" },
+            { name: "Headlines", href: "/blog" },
             { name: article.title, href: `/blog/${article.slug}` },
           ]}
         />

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { alternates, openGraph, twitter } from "@/lib/seo";
 
-const title = "Live Blog — Iran-US War Updates";
+const title = "Live Headlines — Iran-US Conflict News Feed";
 const description =
-  "Auto-updating live blog covering the Iran-US conflict: breaking updates, analysis, Strait of Hormuz news, oil prices, and ceasefire talks.";
+  "Headlines on the Iran-US conflict from global outlets, refreshed every few minutes, plus our explainers on the Strait of Hormuz, oil prices and shipping.";
 
 export const metadata: Metadata = {
   title,

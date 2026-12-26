@@ -306,7 +306,7 @@ export async function fetchNews() {
     if (before !== unique.length) console.log(`News: merged ${before - unique.length} near-duplicate headlines`);
     // Publisher addresses instead of Google News redirectors, for the stories we are about to show.
     try {
-      const resolved = await resolveGoogleNewsLinks(unique.slice(0, 40).map((h) => h.url));
+      const resolved = await resolveGoogleNewsLinks(unique.map((h) => h.url), 60);
       unique = unique.map((h) => (resolved.has(h.url) ? { ...h, url: resolved.get(h.url)! } : h));
     } catch (e) {
       console.warn("News: link resolution skipped", e);

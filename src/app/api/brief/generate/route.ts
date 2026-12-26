@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
   const past = req.nextUrl.searchParams.get("date");
   if (past) {
     try {
-      const b = await backfillBrief(past);
+      const b = await backfillBrief(past, { replace: req.nextUrl.searchParams.get("regen") === "1" });
       return NextResponse.json({ ok: true, date: b.date, title: b.title, readingTime: b.readingTime, sources: b.sources.length, backfilled: b.backfilled ?? null });
     } catch (e) {
       return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 503 });

@@ -21,8 +21,11 @@ const FEEDS: { name: string; url: string }[] = [
 export const RELEVANT = /\b(iran|iranian|tehran|hormuz|persian gulf|gulf of oman|irgc|revolutionary guard|tanker|houthi|strait|ceasefire|centcom|pentagon|hegseth|israel|israeli|brent|opec|oil price|crude|gulf state|bahrain|qatar|kuwait|saudi|uae|emirates|oman|iraq|lebanon|hezbollah|missile|drone strike|airstrike|navy|naval|blockade|sanction)\b/i;
 const NOISE = /\b(horoscope|recipe|celebrity|lottery|cookies for santa|luxury housing|real estate listing)\b/i;
 
+const STRONG = /\b(iran|iranian|tehran|hormuz|persian gulf|gulf of oman|irgc|revolutionary guard|houthi|houthis|centcom|pentagon|hegseth|israel|israeli|opec|brent|oil price|oil prices|crude|bahrain|qatar|kuwait|saudi|uae|emirates|oman|iraq|lebanon|hezbollah|blockade|sanctions?|gulf state|red sea|yemen|middle east)\b/i;
+
+/** A story needs a conflict actor or place; "tanker", "navy" or "missile" alone can be anything. */
 export function isRelevant(title: string): boolean {
-  return RELEVANT.test(title) && !NOISE.test(title);
+  return RELEVANT.test(title) && STRONG.test(title) && !NOISE.test(title);
 }
 
 const decode = (s: string) =>

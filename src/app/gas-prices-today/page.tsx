@@ -97,6 +97,10 @@ export default function GasPricesTodayPage() {
       dateModified: prices?.updatedAt ?? new Date().toISOString(),
       creator: { "@type": "Organization", name: "Crisis Watch", url: SITE_URL },
       license: "https://creativecommons.org/licenses/by/4.0/",
+      temporalCoverage: today,
+      spatialCoverage: { "@type": "Place", name: "United States" },
+      keywords: ["gas prices", "gasoline", "RBOB", "fuel tax", "Iran-US conflict"],
+      variableMeasured: "Estimated retail gasoline price per gallon, USD",
     },
   ];
 
@@ -163,7 +167,7 @@ export default function GasPricesTodayPage() {
               {states.map((row) => (
                 <tr key={row.state} className="border-b border-card-border">
                   <td className="px-5 py-2.5 font-medium">{row.state}</td>
-                  <td className="px-5 py-2.5 text-right font-mono font-bold tabular-nums">${row.price.toFixed(2)}</td>
+                  <td className="px-5 py-2.5 text-right font-mono font-bold tabular-nums">{`$${row.price.toFixed(2)}`}</td>
                   <td className={`px-5 py-2.5 text-right font-mono tabular-nums text-xs ${row.change.startsWith("+") ? "text-accent-red" : "text-accent-green"}`}>{row.change}</td>
                 </tr>
               ))}

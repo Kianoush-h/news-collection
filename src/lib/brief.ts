@@ -388,10 +388,10 @@ async function archivedFromGdelt(date: string): Promise<Headline[]> {
  * Writes the brief for a past day that has none, from the GDELT archive and the stored price history.
  * The page says it was written later. Never replaces an existing brief.
  */
-export async function backfillBrief(date: string): Promise<Brief> {
+export async function backfillBrief(date: string, opts: { replace?: boolean } = {}): Promise<Brief> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date >= todayInToronto()) throw new Error("backfill needs a past date");
   const existing = getBrief(date);
-  if (existing) return existing;
+  if (existing && !opts.replace) return existing;
   const headlines = await archivedHeadlines(date);
   if (headlines.length < 5) throw new Error(`only ${headlines.length} archived headlines for ${date}`);
   const brief = await generate(date, { headlines, prices: archivedPrices(date) });

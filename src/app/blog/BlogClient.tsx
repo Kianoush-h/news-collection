@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useSyncExternalStore } from "react";
+import React, { useSyncExternalStore, useState } from "react";
 import Link from "next/link";
 import { useLiveData } from "@/hooks/useLiveData";
-import ShareButton, { ShareRow } from "@/components/ShareButton";
+import ShareButton from "@/components/ShareButton";
 import { articlesAll as articles } from "@/lib/articles";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
@@ -40,6 +40,7 @@ export type BlogInitial = NewsResponse | null;
 export default function BlogPage({ initial }: { initial?: BlogInitial } = {}) {
   const { data, loading, refresh, lastUpdated } = useLiveData<NewsResponse>("/api/news", 180000, initial ?? null);
   const posts = data?.blog ?? [];
+  const [shown, setShown] = useState(40);
 
   // Tick once a second so relative timestamps and the countdown re-render
   // without calling Date.now() during render (impure).
@@ -76,19 +77,19 @@ export default function BlogPage({ initial }: { initial?: BlogInitial } = {}) {
 
   return (
     <div className="space-y-6 animate-slide-in">
-      <Breadcrumbs items={[{ name: "Live Blog", href: "/blog" }]} />
+      <Breadcrumbs items={[{ name: "Headlines", href: "/blog" }]} />
       {/* Header */}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-            <span className="gradient-text-red">Live Blog</span> — Iran-US Conflict
+            <span className="gradient-text-red">Live Headlines</span> — Iran-US Conflict
           </h1>
           <p className="text-muted text-sm mt-1">
-            Live coverage from GDELT — real articles from global news sources
+            Headlines from global outlets on the conflict, the Strait and the markets; links go to the publisher
           </p>
         </div>
         <ShareButton
-          title="Crisis Watch Live Blog — Iran-US Conflict Updates"
+          title="Crisis Watch Live Headlines — Iran-US Conflict"
           variant="pill"
         />
       </div>
@@ -162,7 +163,7 @@ export default function BlogPage({ initial }: { initial?: BlogInitial } = {}) {
             Fetching live articles from GDELT...
           </div>
         )}
-        {posts.map((post) => (
+        {posts.slice(0, shown).map((post) => (
           <React.Fragment key={post.id}>
           <article
             className="glass-card overflow-hidden"
@@ -190,7 +191,7 @@ export default function BlogPage({ initial }: { initial?: BlogInitial } = {}) {
               {/* Title */}
               <h3 className="text-base font-bold leading-snug mb-2">
                 {post.url ? (
-                  <a href={post.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent-blue transition-colors">
+                  <a href={post.url} target="_blank" rel={/news\.google\.com/.test(post.url) ? "noopener noreferrer nofollow" : "noopener noreferrer"} className="hover:text-accent-blue transition-colors">
                     {post.title}
                   </a>
                 ) : (
@@ -203,17 +204,15 @@ export default function BlogPage({ initial }: { initial?: BlogInitial } = {}) {
                 {post.body}
               </p>
 
-              {/* Share row */}
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-card-border">
-                <span className="text-xs text-muted">
-                  {post.source ?? "Source"}
-                </span>
-                <ShareRow title={`${post.title} — Crisis Watch`} />
-              </div>
             </div>
           </article>
           </React.Fragment>
         ))}
+        {posts.length > shown && (
+          <button type="button" onClick={() => setShown((n) => n + 40)} className="w-full glass-card py-3 text-sm font-semibold hover:text-accent-blue transition-colors">
+            Show {Math.min(40, posts.length - shown)} more of {posts.length} headlines
+          </button>
+        )}
       </div>
     </div>
   );
