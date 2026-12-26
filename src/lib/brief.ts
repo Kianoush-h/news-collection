@@ -402,8 +402,14 @@ export async function backfillBrief(date: string): Promise<Brief> {
 /** The model's short title, if it is usable. */
 export function cleanSeoTitle(t: unknown): string | undefined {
   if (typeof t !== "string") return undefined;
-  const s = t.trim().replace(/[.:;,\s]+$/, "");
-  return s.length >= 15 && s.length <= 58 ? s : undefined;
+  let s = t.trim().split("\n")[0].replace(/^(short title|title)\s*:\s*/i, "").replace(/[.:;,\s]+$/, "");
+  if (s.length > 58) {
+    // A long answer is cut at the last word that keeps it under the limit.
+    const cut = s.slice(0, 56);
+    const space = cut.lastIndexOf(" ");
+    s = (space > 30 ? cut.slice(0, space) : cut).replace(/[.:;,\s-]+$/, "");
+  }
+  return s.length >= 15 ? s : undefined;
 }
 
 /** A plain-text answer from the model (no JSON). */
