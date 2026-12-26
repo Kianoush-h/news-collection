@@ -1,5 +1,7 @@
 import fs from "fs";
 import path from "path";
+import { parseRss, isRelevant } from "./news-sources";
+import { resolveGoogleNewsLinks } from "./resolve-google-news";
 import { dbGet } from "./db";
 import { pingIndexNow } from "./indexnow";
 
@@ -332,8 +334,33 @@ function archivedPrices(date: string): PricesShape {
   return { oil: { brent: quote("BZ=F"), wti: quote("CL=F") }, gasoline: quote("RB=F"), naturalGas: quote("NG=F"), gold: quote("GC=F") };
 }
 
-/** English headlines GDELT saw on that day, about the conflict. */
+/** The same day's headlines from Google News search, when GDELT is throttling; links resolved to the publishers. */
+async function archivedFromGoogleNews(date: string): Promise<Headline[]> {
+  const next = new Date(`${date}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const after = date;
+  const before = next.toISOString().slice(0, 10);
+  const q = encodeURIComponent(`(Iran OR Hormuz OR "Persian Gulf" OR Tehran) after:${after} before:${before}`);
+  const url = `https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`;
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; CrisisWatch/1.0; +https://www.crisiswatch.ca)", Accept: "application/rss+xml, application/xml, text/xml" } });
+  if (!res.ok) throw new Error(`Google News archive ${res.status}`);
+  const items = parseRss(await res.text(), "Google News").filter((h) => isRelevant(h.title));
+  const resolved = await resolveGoogleNewsLinks(items.slice(0, 30).map((h) => h.url), 30);
+  return items.slice(0, 35).map((h) => ({ title: h.title, url: resolved.get(h.url) ?? h.url, source: h.source, time: h.at }));
+}
+
+/** English headlines GDELT saw on that day, about the conflict; Google News when GDELT says no. */
 async function archivedHeadlines(date: string): Promise<Headline[]> {
+  try {
+    const fromGdelt = await archivedFromGdelt(date);
+    if (fromGdelt.length >= 5) return fromGdelt;
+  } catch (e) {
+    console.warn(`[Brief] GDELT archive for ${date} unavailable (${e instanceof Error ? e.message : e}); using Google News`);
+  }
+  return archivedFromGoogleNews(date);
+}
+
+async function archivedFromGdelt(date: string): Promise<Headline[]> {
   const d = date.replace(/-/g, "");
   const query = "(iran OR hormuz OR \"persian gulf\" OR tehran) sourcelang:english";
   const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(query)}&mode=artlist&maxrecords=120&format=json&sort=DateDesc&startdatetime=${d}000000&enddatetime=${d}235959`;
