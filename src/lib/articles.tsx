@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 export interface Article {
   slug: string;
   title: string;
+  /** Under 55 characters, for the browser tab and search results. */
+  shortTitle?: string;
   description: string;
   datePublished: string;
   dateModified: string;
@@ -22,6 +24,7 @@ const dl = (href: string, label: string) => (
 export const articles: Article[] = [
   {
     slug: "strait-of-hormuz-oil-chokepoint",
+    shortTitle: "Strait of Hormuz: The World's Key Oil Chokepoint",
     title:
       "Strait of Hormuz: Why It's the World's Most Critical Oil Chokepoint",
     description:
@@ -319,6 +322,7 @@ export const articles: Article[] = [
 
   {
     slug: "world-oil-percentage-strait-of-hormuz",
+    shortTitle: "How Much of the World's Oil Passes Through Hormuz",
     title:
       "What Percentage of World Oil Passes Through the Strait of Hormuz?",
     description:
@@ -495,6 +499,7 @@ export const articles: Article[] = [
 export const newArticles: Article[] = [
   {
     slug: "brent-vs-wti-gulf-crisis",
+    shortTitle: "Brent vs WTI: Why the Benchmarks Split in a Gulf Crisis",
     title: "Brent vs WTI: Why the Two Oil Benchmarks Split During a Gulf Crisis",
     description:
       "Brent and WTI usually move together. When the Strait of Hormuz is at risk they pull apart. What each benchmark measures, why the gap opens, and what it tells you.",
@@ -581,6 +586,7 @@ export const newArticles: Article[] = [
   },
   {
     slug: "cape-of-good-hope-tanker-reroute",
+    shortTitle: "The Cape of Good Hope Detour: What It Costs Tankers",
     title: "The Cape of Good Hope Detour: What Rerouting Tankers Around Africa Costs",
     description:
       "When the Strait of Hormuz or the Red Sea is unsafe, tankers sail around Africa. How many extra miles and days that adds, what it costs per voyage, and why it tightens oil supply even before any barrel is lost.",
@@ -665,6 +671,7 @@ export const newArticles: Article[] = [
   },
   {
     slug: "tanker-war-risk-insurance",
+    shortTitle: "Tanker War-Risk Insurance in a Gulf Crisis",
     title: "Tanker War-Risk Insurance: How a Gulf Crisis Prices Itself Into Every Cargo",
     description:
       "Ships do not stop sailing because a strait is dangerous. They stop when the insurance says so. How war-risk cover works, how fast premiums move in a crisis, and why the London insurance market can close a waterway without a single shot.",

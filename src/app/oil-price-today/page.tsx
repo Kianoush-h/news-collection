@@ -48,12 +48,17 @@ function load() {
   return { prices, brentHist, wtiHist, brief, today, day };
 }
 
+/** "Dec 26" */
+function shortDay(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const { prices, today } = load();
   const brent = prices?.oil?.brent;
   const title = brent
-    ? `Brent Crude Oil Price Today: ${fmt(brent.price)} (${dateLabel(today)})`
-    : `Brent Crude Oil Price Today (${dateLabel(today)})`;
+    ? `Oil Price Today: Brent ${fmt(brent.price)} (${shortDay(today)})`
+    : `Oil Price Today: Brent and WTI (${shortDay(today)})`;
   const description = brent
     ? `Brent crude is ${fmt(brent.price)} a barrel today, ${signed(brent.change)} (${signedPct(brent.changePct)}) on the day. WTI, 60-day chart, the week and the month, and what moved oil, updated every 5 minutes.`
     : "Today's Brent and WTI crude oil prices with the 60-day chart, the week and the month in one glance, and what moved oil, updated every 5 minutes.";

@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Full headline, never cut mid-phrase; the date rides along only when the whole thing stays short.
   const head = b.seoTitle ?? b.title;
   const dated = `${head} · ${shortDate(b.date)}`;
-  const title = { absolute: dated.length <= 68 ? dated : head };
+  const title = { absolute: dated.length <= 62 ? dated : head };
   const desc = shortText(b.summary.length < 110 && b.keyPoints[0] ? `${b.summary} ${b.keyPoints[0]}` : b.summary);
   return {
     title,

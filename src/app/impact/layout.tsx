@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { alternates, openGraph, twitter } from "@/lib/seo";
 
-const title = "Iran-US War Impact — Gas Prices, Flights & Costs";
+const title = "War Impact: Gas Prices, Flights and Costs";
 const description =
   "How the Iran-US war affects daily life: gas prices by state, flight disruptions, commodities, shipping delays, plus a ZIP-code impact calculator.";
 

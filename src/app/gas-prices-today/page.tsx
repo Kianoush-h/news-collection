@@ -44,7 +44,7 @@ const fmt = (n: number | undefined) => (n == null ? "—" : `$${n.toFixed(2)}`);
 export async function generateMetadata(): Promise<Metadata> {
   const { prices, states, today } = load();
   const top = states[0];
-  const title = `US Gas Prices Today by State (${dateLabel(today)})`;
+  const title = `Gas Prices Today by State (${dateLabel(today).replace(/, \d{4}$/, "")})`;
   const description = top
     ? `Estimated pump prices today in the ten most expensive US states, led by ${top.state} at ${fmt(top.price)} a gallon, from live RBOB futures (${fmt(prices?.gasoline?.price)}) plus state taxes.`
     : "Estimated US pump prices today by state, from the live RBOB gasoline futures price plus each state's fuel taxes. Updated every 5 minutes.";

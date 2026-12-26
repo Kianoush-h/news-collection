@@ -37,7 +37,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!w) return { title: "Recap not found" };
   const path = `/weekly/${w.start}`;
   // The week label leads so it survives in search results; the headline follows in full.
-  const title = { absolute: `${w.seoTitle ?? w.title} · Week of ${w.label.replace(/, \d{4}$/, "")}` };
+  const weekOf = new Date(`${w.start}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const title = { absolute: `${w.seoTitle ?? w.title} · Week of ${weekOf}` };
   const desc = shortText(w.summary.length < 110 && w.keyPoints?.[0] ? `${w.summary} ${w.keyPoints[0]}` : w.summary);
   return {
     title,

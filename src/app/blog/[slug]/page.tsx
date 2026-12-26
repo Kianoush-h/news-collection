@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const desc = shortDescription(article.description);
   const og = openGraph({ title: article.title, description: desc, path, type: "article" });
   return {
-    title: article.title,
+    title: article.shortTitle ?? article.title,
     description: desc,
     keywords: article.keywords,
     alternates: alternates(path),
