@@ -143,7 +143,17 @@ async function refreshAll(): Promise<void> {
     dbSet("derived:gasByState", computeGasByState(rbobPrice));
     const metricsForShare = news?.metrics && news.metrics.totalArticles > 0 ? news.metrics : dbGet<{ shippingDisruption: number; totalArticles: number }>("derived:metrics");
     const shippingShare = metricsForShare && metricsForShare.totalArticles > 0 ? metricsForShare.shippingDisruption / metricsForShare.totalArticles : 0;
-    dbSet("derived:shipping", estimateShippingDisruption(brentPrice, shippingShare));
+    {
+      // The status only changes when the score is clearly past a threshold (hysteresis of 0.05), so the
+      // dashboards and the morning brief do not disagree because a borderline score moved a hair.
+      const next = estimateShippingDisruption(brentPrice, shippingShare);
+      const prev = dbGet<{ status?: string; level?: number }>("derived:shipping");
+      if (prev?.status && prev.status !== next.status) {
+        const nearThreshold = Math.abs(next.level - 0.3) < 0.05 || Math.abs(next.level - 0.7) < 0.05;
+        if (nearThreshold) next.status = prev.status as typeof next.status;
+      }
+      dbSet("derived:shipping", next);
+    }
     dbSet("derived:vix", vixPrice);
     dbSet("derived:consumerConfidence",
       Math.round(Math.max(40, Math.min(105, 120 - vixPrice * 2)) * 10) / 10

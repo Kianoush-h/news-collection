@@ -33,16 +33,26 @@ const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const MAX_KEYS = 5000;
 
-// A ceiling on confirmation mail per hour for the whole site, whatever the addresses look like.
-const GLOBAL_WINDOW_MS = 60 * 60 * 1000;
-const GLOBAL_MAX = 120;
-let globalWindow = { n: 0, t: 0 };
+// Site-wide ceilings per hour, whatever the addresses look like: one on rows added, one on mail sent.
+// Checking and charging are separate, so a refused request never uses up the budget.
+const CEILING_WINDOW_MS = 60 * 60 * 1000;
+const MAX_NEW_ROWS_PER_HOUR = 300;
+const MAX_MAIL_PER_HOUR = 120;
+const ceilings = { rows: { n: 0, t: 0 }, mail: { n: 0, t: 0 } };
 
-function globallyThrottled(): boolean {
+function ceiling(kind: "rows" | "mail", max: number): { reached: boolean; charge: () => void } {
+  const c = ceilings[kind];
   const now = Date.now();
-  if (now - globalWindow.t > GLOBAL_WINDOW_MS) globalWindow = { n: 0, t: now };
-  globalWindow.n++;
-  return globalWindow.n > GLOBAL_MAX;
+  if (now - c.t > CEILING_WINDOW_MS) { c.n = 0; c.t = now; }
+  const reached = c.n >= max;
+  if (reached && c.n === max) console.warn(`[Subscribe] hourly ${kind} ceiling reached (${max})`);
+  return { reached, charge: () => { c.n++; } };
+}
+
+/** IPv6 visitors are keyed by their /64, so one household cannot rotate through its block. */
+function throttleKey(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  return ip.split(":").slice(0, 4).join(":");
 }
 
 function throttled(ip: string): boolean {
@@ -65,7 +75,7 @@ function throttled(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  if (throttled(clientIp(req))) {
+  if (throttled(throttleKey(clientIp(req)))) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   }
 
@@ -77,6 +87,8 @@ export async function POST(req: NextRequest) {
   }
   if (!body.consent) return NextResponse.json({ error: "Consent is required." }, { status: 400 });
 
+  const rows = ceiling("rows", MAX_NEW_ROWS_PER_HOUR);
+  if (rows.reached) return NextResponse.json({ ok: true }); // same answer, nothing stored
   let row;
   try {
     ({ row } = addSubscriber(String(body.email ?? ""), String(body.source ?? "site").slice(0, 40)));
@@ -89,7 +101,10 @@ export async function POST(req: NextRequest) {
   // A confirmation goes out only when the per-address cooldown allows it.
   // The site-wide ceiling is checked first, so a refused send does not start the per-address cooldown;
   // the answer stays the same either way.
-  if (!row.confirmed && !globallyThrottled() && markConfirmationSent(row.token)) {
+  rows.charge();
+  const mail = ceiling("mail", MAX_MAIL_PER_HOUR);
+  if (!row.confirmed && !mail.reached && markConfirmationSent(row.token)) {
+    mail.charge();
     sendConfirmation(row.email, row.token).catch((e) =>
       console.error("[Subscribe] confirmation mail failed:", e instanceof Error ? e.message : e),
     );

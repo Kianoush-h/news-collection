@@ -661,6 +661,7 @@ export function estimateShippingDisruption(brentPrice: number, shippingShare = 0
 
   return {
     status,
+    level: Number(disruptionLevel.toFixed(3)),
     oilFlow: `${oilFlow.toFixed(1)} mb/d`,
     oilFlowDetail: `Normal: 21 mb/d`,
     shipsRerouted,
