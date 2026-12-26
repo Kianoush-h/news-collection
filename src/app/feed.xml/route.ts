@@ -24,42 +24,42 @@ function rfc822(iso: string): string {
 export async function GET() {
   ensureStarted();
 
-  const items: string[] = [];
+  const items: { at: number; xml: string }[] = [];
 
   for (const b of listBriefs().slice(0, 30)) {
     const url = `${baseUrl}/brief/${b.date}`;
-    items.push(`    <item>
+    items.push({ at: new Date(`${b.date}T11:00:00Z`).getTime(), xml: `    <item>
       <title>${escape(`Daily brief, ${b.dateLabel}: ${b.title}`)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${rfc822(`${b.date}T11:00:00Z`)}</pubDate>
       <category>Daily brief</category>
       <description>${escape(b.summary)}</description>
-    </item>`);
+    </item>` });
   }
 
   for (const w of listWeekly().slice(0, 12)) {
     const url = `${baseUrl}/weekly/${w.start}`;
-    items.push(`    <item>
+    items.push({ at: new Date(w.generatedAt).getTime(), xml: `    <item>
       <title>${escape(`Weekly recap, ${w.label}: ${w.title}`)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${rfc822(w.generatedAt)}</pubDate>
       <category>Weekly recap</category>
       <description>${escape(w.summary)}</description>
-    </item>`);
+    </item>` });
   }
 
   for (const a of articles) {
     const url = `${baseUrl}/blog/${a.slug}`;
-    items.push(`    <item>
+    items.push({ at: new Date(`${a.dateModified}T12:00:00Z`).getTime(), xml: `    <item>
       <title>${escape(a.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${rfc822(`${a.dateModified}T12:00:00Z`)}</pubDate>
       <category>${escape(a.category)}</category>
       <description>${escape(a.description)}</description>
-    </item>`);
+    </item>` });
   }
 
   // Third-party headlines stay on the site itself; the feed carries only what we write.
@@ -76,7 +76,7 @@ export async function GET() {
     <language>en-us</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <ttl>5</ttl>
-${items.join("\n")}
+${items.sort((x, y) => y.at - x.at).map((i) => i.xml).join("\n")}
   </channel>
 </rss>
 `;

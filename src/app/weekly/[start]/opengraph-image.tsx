@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { buildOgImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image-builder";
 import { getWeekly } from "@/lib/weekly";
 
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function OGImage({ params }: { params: Promise<{ start: string }> }) {
   const { start } = await params;
   const w = getWeekly(start);
-  if (!w) return buildOgImage({ eyebrow: "Weekly recap", title: "Crisis Watch", accent: "amber", badge: "WEEKLY" });
+  if (!w) notFound();
   return buildOgImage({
     eyebrow: `Weekly recap · ${w.label}`,
     title: w.title,

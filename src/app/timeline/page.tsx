@@ -61,7 +61,7 @@ export default function TimelinePage() {
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight">The conflict, day by day</h1>
         <p className="text-muted text-sm mt-2 max-w-2xl">
           One entry per day since the morning briefs began: the day&apos;s headline, the key points and what to watch.
-          Every entry links to its full brief with sources. The conflict began on February 28, 2026.
+          Every entry links to its full brief with sources. The conflict began on February 28, 2026; the briefs, and so this archive, start on October 30 (day 245).
         </p>
       </div>
 

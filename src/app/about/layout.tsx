@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   ],
   alternates: alternates("/about"),
   openGraph: openGraph({ title, description, path: "/about" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/about/opengraph-image" }),
 };
 
 export default function AboutLayout({

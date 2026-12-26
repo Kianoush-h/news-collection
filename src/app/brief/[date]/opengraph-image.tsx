@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { buildOgImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image-builder";
 import { getBrief } from "@/lib/brief";
 import { dayOfConflict } from "@/lib/timeline";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function OGImage({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
   const b = getBrief(date);
-  if (!b) return buildOgImage({ eyebrow: "Daily brief", title: "Crisis Watch", accent: "red", badge: "BRIEF" });
+  if (!b) notFound();
   return buildOgImage({
     eyebrow: `Daily brief · ${b.dateLabel}`,
     title: b.title,

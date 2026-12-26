@@ -29,11 +29,12 @@ function shortDate(date: string): string {
 
 /** A brief written later carries the day it was actually written; the rest went out at 06:00 Toronto. */
 function publishedAt(b: Brief): string {
-  return b.backfilled ? b.generatedAt : `${b.date}T11:00:00Z`;
+  return `${b.date}T11:00:00Z`;
 }
 
 /** A corrected brief was last modified on the correction day. */
 function modifiedAt(b: Brief): string {
+  if (b.backfilled) return b.generatedAt;
   return b.corrected ? `${b.corrected}T22:00:00Z` : b.generatedAt;
 }
 
@@ -47,9 +48,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!b) return { title: "Brief not found" };
   const path = `/brief/${b.date}`;
   // Full headline, never cut mid-phrase; the date rides along only when the whole thing stays short.
-  const dated = `${b.title} · ${shortDate(b.date)}`;
-  const title = { absolute: dated.length <= 70 ? dated : b.title };
-  const desc = shortText(b.summary);
+  const head = b.seoTitle ?? b.title;
+  const dated = `${head} · ${shortDate(b.date)}`;
+  const title = { absolute: dated.length <= 68 ? dated : head };
+  const desc = shortText(b.summary.length < 110 && b.keyPoints[0] ? `${b.summary} ${b.keyPoints[0]}` : b.summary);
   return {
     title,
     description: desc,

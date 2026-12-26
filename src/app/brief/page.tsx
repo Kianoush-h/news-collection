@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description,
   alternates: alternates("/brief"),
   openGraph: openGraph({ title, description, path: "/brief", imagePath: "/opengraph-image" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/brief/opengraph-image" }),
 };
 
 export default function BriefIndexPage() {

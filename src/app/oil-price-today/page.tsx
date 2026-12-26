@@ -62,8 +62,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: ["Brent crude price today", "oil price today", "WTI price today", "crude oil price", "Iran war oil price", "Brent chart"],
     alternates: alternates("/oil-price-today"),
-    openGraph: openGraph({ title, description, path: "/oil-price-today", imagePath: "/oil-energy/opengraph-image" }),
-    twitter: twitter({ title, description }),
+    openGraph: openGraph({ title, description, path: "/oil-price-today" }),
+    twitter: twitter({ title, description, imagePath: "/oil-price-today/opengraph-image" }),
   };
 }
 

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description,
   alternates: alternates("/weekly"),
   openGraph: openGraph({ title, description, path: "/weekly" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/weekly/opengraph-image" }),
 };
 
 export default function WeeklyLayout({ children }: { children: React.ReactNode }) {

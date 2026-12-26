@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: alternates("/impact"),
   openGraph: openGraph({ title, description, path: "/impact" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/impact/opengraph-image" }),
 };
 
 export default function ImpactLayout({ children }: { children: React.ReactNode }) {

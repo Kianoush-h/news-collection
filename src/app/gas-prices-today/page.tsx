@@ -53,8 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: ["gas prices today", "gas prices by state", "California gas price today", "gasoline price today", "Iran war gas prices", "RBOB futures"],
     alternates: alternates("/gas-prices-today"),
-    openGraph: openGraph({ title, description, path: "/gas-prices-today", imagePath: "/impact/opengraph-image" }),
-    twitter: twitter({ title, description }),
+    openGraph: openGraph({ title, description, path: "/gas-prices-today" }),
+    twitter: twitter({ title, description, imagePath: "/gas-prices-today/opengraph-image" }),
   };
 }
 

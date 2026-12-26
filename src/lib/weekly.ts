@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { dbGet } from "./db";
-import { askModel, listBriefs, dateLabel, todayInToronto, hourInToronto, type Brief, type BriefSection } from "./brief";
+import { askModel, listBriefs, dateLabel, todayInToronto, hourInToronto, type Brief, type BriefSection, cleanSeoTitle, askText } from "./brief";
 import { pingIndexNow } from "./indexnow";
 
 /**
@@ -32,6 +32,8 @@ export interface Weekly {
   /** "December 15 to 21, 2026" */
   label: string;
   title: string;
+  /** Under 55 characters, for the browser tab. */
+  seoTitle?: string;
   summary: string;
   keyPoints: string[];
   sections: BriefSection[];
@@ -177,6 +179,7 @@ Write the recap of the week from ONLY the material below, which is the week's ow
 
 Return STRICT JSON only, no markdown fences, with exactly this shape:
 {
+  "seoTitle": string (the week in at most 50 characters, no dates),
   "title": string (max 65 characters, a headline for the week, no dates in it),
   "summary": string (one paragraph, 50-80 words, the week in a nutshell),
   "keyPoints": string[] (5 bullets, each under 22 words),
@@ -212,6 +215,7 @@ async function generate(start: string): Promise<Weekly> {
     end,
     label: weekLabel(start),
     title: out.title.trim().slice(0, 120),
+    seoTitle: cleanSeoTitle(out.seoTitle),
     summary: out.summary.trim(),
     keyPoints: out.keyPoints.map((k) => String(k).trim()).filter(Boolean).slice(0, 6),
     sections: out.sections,
@@ -269,6 +273,26 @@ export async function ensureWeekly(opts: { force?: boolean; regenerate?: string 
   } finally {
     g.__weeklyGenerating = false;
   }
+}
+
+/** Short titles for recaps that have none. */
+export async function retitleWeekly(): Promise<string[]> {
+  const changed: string[] = [];
+  for (const wk of listWeekly()) {
+    if (wk.seoTitle) continue;
+    try {
+      const st = cleanSeoTitle(await askText(`Shorten this headline to at most 50 characters for a browser tab. Keep the main fact, no dates, no quotes, no trailing punctuation.\n\nHeadline: ${wk.title}\nSummary: ${wk.summary}\n\nShort title:`));
+      if (!st) continue;
+      const file = fileFor(wk.start);
+      const fresh = JSON.parse(fs.readFileSync(file, "utf-8")) as Weekly;
+      fs.writeFileSync(file + ".tmp", JSON.stringify({ ...fresh, seoTitle: st }, null, 1));
+      fs.renameSync(file + ".tmp", file);
+      changed.push(wk.start);
+    } catch (e) {
+      console.error(`[Weekly] retitle ${wk.start} failed:`, e instanceof Error ? e.message : e);
+    }
+  }
+  return changed;
 }
 
 export function weeklyMarkdown(w: Weekly): string {

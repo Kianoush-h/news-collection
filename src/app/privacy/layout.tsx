@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   ],
   alternates: alternates("/privacy"),
   openGraph: openGraph({ title, description, path: "/privacy" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/privacy/opengraph-image" }),
 };
 
 export default function PrivacyLayout({

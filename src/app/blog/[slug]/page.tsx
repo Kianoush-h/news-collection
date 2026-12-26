@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       modifiedTime: article.dateModified,
       authors: [`${SITE_URL}/about`],
     },
-    twitter: twitter({ title: article.title, description: desc }),
+    twitter: twitter({ title: article.title, description: desc, imagePath: `/blog/${article.slug}/opengraph-image` }),
   };
 }
 

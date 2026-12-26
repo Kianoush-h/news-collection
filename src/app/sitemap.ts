@@ -102,7 +102,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const articlePages: MetadataRoute.Sitemap = articles.map((a) => ({
     url: `${baseUrl}/blog/${a.slug}`,
-    lastModified: new Date(a.dateModified),
+    lastModified: new Date(`${a.dateModified}T12:00:00Z`),
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
@@ -116,7 +116,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const briefPages: MetadataRoute.Sitemap = briefs.filter((b) => !b.duplicateOf).map((b) => ({
     url: `${baseUrl}/brief/${b.date}`,
-    lastModified: new Date(b.corrected ? `${b.corrected}T22:00:00Z` : b.generatedAt),
+    lastModified: new Date(b.backfilled ? b.generatedAt : b.corrected ? `${b.corrected}T22:00:00Z` : b.generatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.8,
   }));

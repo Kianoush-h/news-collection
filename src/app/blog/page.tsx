@@ -1,10 +1,10 @@
-import BlogClient from "./BlogClient";
-import { dbGet, ensureStarted } from "@/lib/db";
+import BlogClient, { type BlogInitial } from "./BlogClient";
+import { ensureStarted } from "@/lib/db";
+import { newsView } from "@/lib/news-view";
 import { SITE_URL } from "@/lib/seo";
 
-// Revalidate every 5 minutes so the LiveBlogPosting JSON-LD picks up new
-// headlines as the underlying news cache refreshes.
-export const revalidate = 300;
+// Rendered on each request so the headlines and the LiveBlogPosting updates are in the HTML.
+export const dynamic = "force-dynamic";
 
 const CONFLICT_START = "2026-02-28";
 
@@ -25,8 +25,8 @@ function dayOfConflict(): number {
 
 export default async function BlogIndexPage() {
   ensureStarted();
-  const news = dbGet<{ blog: BlogPost[] }>("news");
-  const recent = (news?.blog ?? []).slice(0, 10);
+  const news = newsView();
+  const recent = ((news?.blog ?? []) as BlogPost[]).slice(0, 10);
 
   const liveBlogJsonLd = {
     "@context": "https://schema.org",
@@ -46,6 +46,7 @@ export default async function BlogIndexPage() {
         url: `${SITE_URL}/icon`,
       },
     },
+    dateModified: news?.updatedAt ?? new Date().toISOString(),
     liveBlogUpdate: recent.map((p) => ({
       "@type": "BlogPosting",
       headline: p.title,
@@ -62,7 +63,7 @@ export default async function BlogIndexPage() {
           __html: JSON.stringify(liveBlogJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <BlogClient />
+      <BlogClient initial={news as unknown as BlogInitial} />
     </>
   );
 }

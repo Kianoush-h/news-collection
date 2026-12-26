@@ -54,11 +54,11 @@ export default function TimelineFromBriefs({ limit = 14, initial }: { limit?: nu
                       <span className="text-xs text-muted">{d.dateLabel}</span>
                       <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${CHIP[d.kind]}`}>{LABEL[d.kind]}</span>
                     </div>
-                    <h4 className="text-sm font-semibold">
+                    <h3 className="text-sm font-semibold">
                       <Link href={`/brief/${d.date}`} className="hover:text-accent-blue transition-colors">
                         {d.title}
                       </Link>
-                    </h4>
+                    </h3>
                     {d.keyPoints[0] && <p className="text-xs text-muted leading-relaxed mt-1">{d.keyPoints[0]}</p>}
                   </div>
                 </li>

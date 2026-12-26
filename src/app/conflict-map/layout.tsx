@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: alternates("/conflict-map"),
   openGraph: openGraph({ title, description, path: "/conflict-map" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/conflict-map/opengraph-image" }),
 };
 
 export default function ConflictMapLayout({ children }: { children: React.ReactNode }) {

@@ -53,6 +53,8 @@ export interface Brief {
   duplicateOf?: string;
   /** Set (YYYY-MM-DD) when the brief was written later from that day's archived headlines. */
   backfilled?: string;
+  /** A short form of the headline (under 55 characters) for the browser tab and search results. */
+  seoTitle?: string;
 }
 
 const DIR = path.join(process.cwd(), ".data", "briefs");
@@ -197,6 +199,7 @@ Write today's brief from ONLY the material below. Rules:
 Return STRICT JSON only, no markdown fences, with exactly this shape:
 {
   "title": string (max 65 characters, a headline for the day, no date in it),
+  "seoTitle": string (the same news in at most 50 characters, no date, no trailing punctuation),
   "summary": string (one paragraph, 45-70 words, the day in a nutshell),
   "keyPoints": string[] (5 bullets, each under 22 words),
   "sections": [
@@ -218,6 +221,7 @@ ${lines.join("\n")}`;
 
 export interface ModelOut {
   title: string;
+  seoTitle?: string;
   summary: string;
   keyPoints: string[];
   sections: BriefSection[];
@@ -271,6 +275,7 @@ async function generate(date: string, archive?: Archive): Promise<Brief> {
     date,
     dateLabel: dateLabel(date),
     title: out.title.trim().slice(0, 120),
+    seoTitle: cleanSeoTitle(out.seoTitle),
     summary: out.summary.trim(),
     keyPoints: out.keyPoints.map((k) => String(k).trim()).filter(Boolean).slice(0, 6),
     sections: out.sections,
@@ -392,6 +397,63 @@ export async function backfillBrief(date: string): Promise<Brief> {
   const brief = await generate(date, { headlines, prices: archivedPrices(date) });
   void pingIndexNow([`${SITE}/brief/${date}`, `${SITE}/brief`, `${SITE}/timeline`]);
   return brief;
+}
+
+/** The model's short title, if it is usable. */
+export function cleanSeoTitle(t: unknown): string | undefined {
+  if (typeof t !== "string") return undefined;
+  const s = t.trim().replace(/[.:;,\s]+$/, "");
+  return s.length >= 15 && s.length <= 58 ? s : undefined;
+}
+
+/** A plain-text answer from the model (no JSON). */
+export async function askText(prompt: string, maxTokens = 200): Promise<string> {
+  const key = process.env.FAL_KEY;
+  if (!key) throw new Error("FAL_KEY is not set");
+  const res = await fetch(FAL_URL, {
+    method: "POST",
+    headers: { Authorization: `Key ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: MODEL, prompt, temperature: 0.3, max_tokens: maxTokens }),
+  });
+  if (!res.ok) throw new Error(`fal ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const data = (await res.json()) as { output?: string };
+  return (data.output ?? "").trim().replace(/^["'`\s]+|["'`\s]+$/g, "");
+}
+
+/**
+ * Gives every brief without a short title one, and a brief whose headline repeats another day's a headline of its own.
+ * Returns the dates it changed. Safe to run again.
+ */
+export async function retitleBriefs(limit = 80): Promise<string[]> {
+  const all = listBriefs();
+  const changed: string[] = [];
+  for (const b of all) {
+    if (changed.length >= limit) break;
+    const twin = all.find((o) => o.date !== b.date && o.date < b.date && o.title === b.title);
+    const needsTitle = !!twin;
+    if (b.seoTitle && !needsTitle) continue;
+    const material = `Headline: ${b.title}\nSummary: ${b.summary}\nKey points:\n${b.keyPoints.map((k) => `- ${k}`).join("\n")}`;
+    try {
+      const next: Partial<Brief> = {};
+      if (needsTitle) {
+        const t = await askText(`Write a fresh news headline (max 65 characters, no date, no quotes) for this daily brief. It must differ clearly from the headline "${twin!.title}" used the day before, and only use facts in the material.\n\n${material}\n\nHeadline:`);
+        if (t.length >= 20 && t.length <= 90) next.title = t.slice(0, 90);
+      }
+      const st = cleanSeoTitle(await askText(`Shorten this news headline to at most 50 characters for a browser tab. Keep the main fact, no date, no quotes, no trailing punctuation.\n\nHeadline: ${next.title ?? b.title}\nSummary: ${b.summary}\n\nShort title:`));
+      if (st) next.seoTitle = st;
+      if (Object.keys(next).length === 0) continue;
+      const file = fileFor(b.date);
+      const fresh = JSON.parse(fs.readFileSync(file, "utf-8")) as Brief;
+      const out = { ...fresh, ...next, ...(needsTitle && next.title ? { duplicateOf: undefined } : {}) };
+      if (out.duplicateOf === undefined) delete out.duplicateOf;
+      fs.writeFileSync(file + ".tmp", JSON.stringify(out, null, 1));
+      fs.renameSync(file + ".tmp", file);
+      changed.push(b.date);
+    } catch (e) {
+      console.error(`[Brief] retitle ${b.date} failed:`, e instanceof Error ? e.message : e);
+    }
+  }
+  return changed;
 }
 
 /** Plain text of a brief, for /llms-full.txt and search snippets. */

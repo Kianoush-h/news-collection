@@ -8,7 +8,7 @@ export default async function OGImage() {
   return buildOgImage({
     eyebrow: "Timeline",
     title: "The conflict, day by day",
-    subtitle: "Each day's headline and key points since February 28, 2026, from the morning briefs.",
+    subtitle: "Each day's headline and key points since October 30, 2026 (day 245), from the morning briefs.",
     accent: "red",
     badge: "DAY BY DAY",
   });

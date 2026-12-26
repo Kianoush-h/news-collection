@@ -35,8 +35,10 @@ interface NewsResponse {
   blog: BlogPost[];
 }
 
-export default function BlogPage() {
-  const { data, loading, refresh, lastUpdated } = useLiveData<NewsResponse>("/api/news", 180000);
+export type BlogInitial = NewsResponse | null;
+
+export default function BlogPage({ initial }: { initial?: BlogInitial } = {}) {
+  const { data, loading, refresh, lastUpdated } = useLiveData<NewsResponse>("/api/news", 180000, initial ?? null);
   const posts = data?.blog ?? [];
 
   // Tick once a second so relative timestamps and the countdown re-render
@@ -186,7 +188,7 @@ export default function BlogPage() {
               </div>
 
               {/* Title */}
-              <h2 className="text-base font-bold leading-snug mb-2">
+              <h3 className="text-base font-bold leading-snug mb-2">
                 {post.url ? (
                   <a href={post.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent-blue transition-colors">
                     {post.title}
@@ -194,7 +196,7 @@ export default function BlogPage() {
                 ) : (
                   post.title
                 )}
-              </h2>
+              </h3>
 
               {/* Body */}
               <p className="text-sm text-foreground/70 leading-relaxed">

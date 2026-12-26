@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: alternates("/blog"),
   openGraph: openGraph({ title, description, path: "/blog" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/blog/opengraph-image" }),
 };
 
 export default function BlogLayout({ children }: { children: React.ReactNode }) {

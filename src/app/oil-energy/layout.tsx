@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   ],
   alternates: alternates("/oil-energy"),
   openGraph: openGraph({ title, description, path: "/oil-energy" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/oil-energy/opengraph-image" }),
 };
 
 export default function OilEnergyLayout({ children }: { children: React.ReactNode }) {

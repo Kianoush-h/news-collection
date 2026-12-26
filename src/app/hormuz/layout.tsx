@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: alternates("/hormuz"),
   openGraph: openGraph({ title, description, path: "/hormuz" }),
-  twitter: twitter({ title, description }),
+  twitter: twitter({ title, description, imagePath: "/hormuz/opengraph-image" }),
 };
 
 export default function HormuzLayout({ children }: { children: React.ReactNode }) {
