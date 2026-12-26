@@ -20,6 +20,11 @@ async function decode(url) {
   } catch { return null; }
 }
 const fixText = (s) => s.replace(/([a-z]{3,}[.!?])([A-Z][a-z])/g, "$1 $2").replace(/restricted status a modelled/g, "restricted status, with a modelled").replace(/"It possible/g, '"It is possible').replace(/\bIt possible\b/g, "It is possible");
+const detok = (s) => s
+  .replace(/(\d) ?\. ?(\d)/g, "$1.$2").replace(/(\d) , (\d{3})\b/g, "$1,$2").replace(/(\d) %/g, "$1%")
+  .replace(/\b([A-Z]) \. ([A-Z]) \. ([A-Z]) \.(?= |$)/g, "$1.$2.$3.").replace(/\b([A-Z]) \. ([A-Z]) \.(?= |$)/g, "$1.$2.")
+  .replace(/ ([,.;:!?])(?= |$)/g, "$1").replace(/(\w) - (\w)/g, "$1-$2").replace(/ ' (s|t|re|ll|ve|d|m)\b/g, "'$1")
+  .replace(/\( /g, "(").replace(/ \)/g, ")").replace(/\s{2,}/g, " ").trim();
 let n = 0;
 for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort()) {
   const p = path.join(dir, f);
@@ -31,6 +36,7 @@ for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.te
       if (real) s.url = real;
     }
     s.url = s.url.replace(/^(https?:\/\/[^/:]+):443\//, "$1/");
+    if (s.title) s.title = detok(s.title);
   }
   b.summary = fixText(b.summary); b.keyPoints = b.keyPoints.map(fixText); b.sections = b.sections.map((x) => ({ ...x, paragraphs: x.paragraphs.map(fixText) }));
   if (JSON.stringify(b) === before) continue;

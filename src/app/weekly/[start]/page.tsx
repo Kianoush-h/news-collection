@@ -118,6 +118,8 @@ export default async function WeeklyPage({ params }: PageProps) {
           <span>·</span>
           <span>{w.label}</span>
           <span>·</span>
+          <span>Published <time dateTime={publishedAt(w.end)}>{new Date(publishedAt(w.end)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}</time></span>
+          <span>·</span>
           <span>Days {w.days[0]?.day} to {w.days[w.days.length - 1]?.day}</span>
           <span>·</span>
           <span>{w.readingTime}</span>

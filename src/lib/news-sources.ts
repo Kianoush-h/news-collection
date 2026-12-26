@@ -45,9 +45,25 @@ const tag = (xml: string, name: string): string => {
   return m ? decode(m[1]) : "";
 };
 
+/** Some feeds tokenise punctuation ("2 . 8 %", "U . S .", "Saudi - led"); this puts it back together. */
+export function detokenise(s: string): string {
+  return s
+    .replace(/(\d) ?\. ?(\d)/g, "$1.$2")
+    .replace(/(\d) , (\d{3})\b/g, "$1,$2")
+    .replace(/(\d) %/g, "$1%")
+    .replace(/\b([A-Z]) \. ([A-Z]) \.(?= |$)/g, "$1.$2.")
+    .replace(/\b([A-Z]) \. ([A-Z]) \. ([A-Z]) \.(?= |$)/g, "$1.$2.$3.")
+    .replace(/ ([,.;:!?])(?= |$)/g, "$1")
+    .replace(/(\w) - (\w)/g, "$1-$2")
+    .replace(/ ' (s|t|re|ll|ve|d|m)\b/g, "'$1")
+    .replace(/\( /g, "(").replace(/ \)/g, ")")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 /** Outlet names glued to a headline ("… - Outlet", "Outlet..Headline") go. */
 export function tidyTitle(title: string): string {
-  let t = title.replace(/\s+/g, " ").trim();
+  let t = detokenise(title.replace(/\s+/g, " ").trim());
   const dash = t.lastIndexOf(" - ");
   if (dash > 20 && t.length - dash <= 45 && !/\d/.test(t.slice(dash + 3))) t = t.slice(0, dash).trim();
   t = t.replace(/^[A-Z][\w' ]{2,30}\.\.\s*/, "");
