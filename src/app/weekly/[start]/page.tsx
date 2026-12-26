@@ -38,7 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const path = `/weekly/${w.start}`;
   // The week label leads so it survives in search results; the headline follows in full.
   const weekOf = new Date(`${w.start}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  const title = { absolute: `${w.seoTitle ?? w.title} · Week of ${weekOf}` };
+  const head = w.seoTitle ?? w.title;
+  const title = { absolute: `${head} · Week of ${weekOf}`.length <= 64 ? `${head} · Week of ${weekOf}` : `${head} · ${weekOf}` };
   const desc = shortText(w.summary.length < 110 && w.keyPoints?.[0] ? `${w.summary} ${w.keyPoints[0]}` : w.summary);
   return {
     title,
