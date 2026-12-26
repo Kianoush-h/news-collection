@@ -1,5 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+/** Same-length, constant-time string comparison. */
+function same(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 // One canonical address. The load balancer forwards plain-http and bare-domain requests here and this
 // sends them on to https://www.crisiswatch.ca without the ":443" an ALB redirect would add.
 const CANONICAL_HOST = "www.crisiswatch.ca";
@@ -26,6 +34,12 @@ export function proxy(req: NextRequest) {
   // Behind CloudFront the viewer's scheme arrives in CloudFront-Forwarded-Proto; the load balancer's header only describes the edge-to-origin hop.
   const proto = req.headers.get("cloudfront-forwarded-proto") ?? req.headers.get("x-forwarded-proto") ?? "https";
   const local = host === "localhost" || host === "127.0.0.1" || host === "" || /^10\.|^172\.|^192\.168\./.test(host);
+  // Only the CloudFront edge may reach this app: it adds a secret header the load balancer forwards.
+  // Without a matching header the forwarded-address headers cannot be trusted, so the request is refused.
+  const expected = process.env.ORIGIN_VERIFY ?? "";
+  if (!local && expected && !same(req.headers.get("x-origin-verify") ?? "", expected)) {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
   if (!(local || (host === CANONICAL_HOST && proto === "https"))) {
     // The host is fixed first and the path set on it, so a path like "//evil.example" cannot change the destination.
     const url = new URL(`https://${CANONICAL_HOST}`);

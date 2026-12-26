@@ -33,6 +33,18 @@ const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const MAX_KEYS = 5000;
 
+// A ceiling on confirmation mail per hour for the whole site, whatever the addresses look like.
+const GLOBAL_WINDOW_MS = 60 * 60 * 1000;
+const GLOBAL_MAX = 120;
+let globalWindow = { n: 0, t: 0 };
+
+function globallyThrottled(): boolean {
+  const now = Date.now();
+  if (now - globalWindow.t > GLOBAL_WINDOW_MS) globalWindow = { n: 0, t: now };
+  globalWindow.n++;
+  return globalWindow.n > GLOBAL_MAX;
+}
+
 function throttled(ip: string): boolean {
   const now = Date.now();
   if (hits.size > MAX_KEYS) {
@@ -53,7 +65,7 @@ function throttled(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  if (throttled(clientIp(req))) {
+  if (throttled(clientIp(req)) || globallyThrottled()) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   }
 
