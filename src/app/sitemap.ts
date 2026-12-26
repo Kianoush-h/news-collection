@@ -12,11 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ensureStarted();
   // Dashboards change with every data refresh; fixed pages carry the date of their last edit.
   const edited = new Date("2026-12-25T00:00:00Z");
-  const now = edited; // dashboards change by the minute, but their page content was last edited on this date
   void dbLastRefresh;
   const briefs = listBriefs();
   const weeks = listWeekly();
   const newestBrief = briefs[0] ? new Date(briefs[0].generatedAt) : edited;
+  const now = newestBrief; // the hubs show the newest brief, so they changed when it did
   const newestWeek = weeks[0] ? new Date(weeks[0].generatedAt) : edited;
 
   const dashboards: MetadataRoute.Sitemap = [

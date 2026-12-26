@@ -21,7 +21,13 @@ function shortText(text: string, max = 155): string {
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   // Prefer a whole sentence; fall back to a word boundary.
-  const sentence = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  // The last sentence end that is not an abbreviation such as "U.S." or "Dr.".
+  let sentence = -1;
+  for (const m of cut.matchAll(/[.!?](?= [A-Z])/g)) {
+    const before = cut.slice(Math.max(0, m.index - 3), m.index);
+    if (/[A-Z]\.[A-Z]$|^[A-Z]$|\b(?:Dr|Mr|Mrs|Ms|St|No|vs)$/.test(before)) continue;
+    sentence = m.index;
+  }
   if (sentence > max - 95) return cut.slice(0, sentence + 1);
   const space = cut.lastIndexOf(" ");
   return `${cut.slice(0, space > max - 40 ? space : max - 1).replace(/[,;:]$/, "")}…`;
@@ -40,10 +46,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const weekOf = new Date(`${w.start}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const head = w.seoTitle ?? w.title;
   const year = w.start.slice(0, 4);
-  const label = `Week of ${weekOf}, ${year}`;
-  const room = 64 - label.length - 3;
-  const fitted = head.length <= room ? head : head.slice(0, room).replace(/\s+\S*$/, "").replace(/[,:;\s-]+$/, "");
-  const title = { absolute: `${fitted} · ${label}` };
+  const long = `${head} · Week of ${weekOf}, ${year}`;
+  const short = `${head} · ${weekOf}, ${year}`;
+  const title = { absolute: long.length <= 64 ? long : short.length <= 64 ? short : head };
   const desc = shortText(w.summary.length < 110 && w.keyPoints?.[0] ? `${w.summary} ${w.keyPoints[0]}` : w.summary);
   return {
     title,

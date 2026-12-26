@@ -65,7 +65,7 @@ function throttled(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  if (throttled(clientIp(req)) || globallyThrottled()) {
+  if (throttled(clientIp(req))) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   }
 
@@ -87,7 +87,9 @@ export async function POST(req: NextRequest) {
   // One answer for every valid address, whether it is new, pending or already
   // confirmed, so the endpoint cannot be used to find out who subscribes.
   // A confirmation goes out only when the per-address cooldown allows it.
-  if (!row.confirmed && markConfirmationSent(row.token)) {
+  // The site-wide ceiling is checked first, so a refused send does not start the per-address cooldown;
+  // the answer stays the same either way.
+  if (!row.confirmed && !globallyThrottled() && markConfirmationSent(row.token)) {
     sendConfirmation(row.email, row.token).catch((e) =>
       console.error("[Subscribe] confirmation mail failed:", e instanceof Error ? e.message : e),
     );

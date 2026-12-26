@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/apple-touch-icon.png", destination: "/apple-icon", permanent: true },
+      { source: "/apple-touch-icon-precomposed.png", destination: "/apple-icon", permanent: true },
+      { source: "/icon.png", destination: "/icon", permanent: true },
       {
         source: "/:path*",
         has: [{ type: "host", value: "crisiswatch.azurewebsites.net" }],

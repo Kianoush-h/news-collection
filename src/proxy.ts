@@ -37,7 +37,7 @@ export function proxy(req: NextRequest) {
   // Only the CloudFront edge may reach this app: it adds a secret header the load balancer forwards.
   // Without a matching header the forwarded-address headers cannot be trusted, so the request is refused.
   const expected = process.env.ORIGIN_VERIFY ?? "";
-  if (!local && expected && !same(req.headers.get("x-origin-verify") ?? "", expected)) {
+  if (expected && !same(req.headers.get("x-origin-verify") ?? "", expected)) {
     return new NextResponse("Forbidden", { status: 403 });
   }
   if (!(local || (host === CANONICAL_HOST && proto === "https"))) {
