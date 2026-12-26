@@ -39,13 +39,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: desc,
     alternates: alternates(path),
     openGraph: {
-      ...openGraph({ title: w.title, description: desc, path, type: "article", imagePath: "/opengraph-image" }),
+      ...openGraph({ title: w.title, description: desc, path, type: "article", imagePath: `${path}/opengraph-image` }),
       type: "article",
       publishedTime: publishedAt(w.end),
       modifiedTime: w.generatedAt,
       authors: [`${SITE_URL}/about`],
     },
-    twitter: twitter({ title: w.title, description: desc }),
+    twitter: twitter({ title: w.title, description: desc, imagePath: `${path}/opengraph-image` }),
   };
 }
 
@@ -82,7 +82,7 @@ export default async function WeeklyPage({ params }: PageProps) {
     "@type": "NewsArticle",
     headline: w.title.slice(0, 110),
     description: w.summary,
-    image: [`${SITE_URL}/opengraph-image`],
+    image: [`${url}/opengraph-image`],
     datePublished: publishedAt(w.end),
     dateModified: w.generatedAt,
     author: { "@type": "Organization", name: "Crisis Watch", url: `${SITE_URL}/about` },

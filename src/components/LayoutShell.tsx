@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import CookieBanner from "./CookieBanner";
+import Analytics from "./Analytics";
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -24,6 +25,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
         <main className="flex-1 p-4 lg:p-6 overflow-auto">{children}</main>
       </div>
       <CookieBanner />
+      <Analytics />
     </>
   );
 }

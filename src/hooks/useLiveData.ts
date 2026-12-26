@@ -12,10 +12,12 @@ interface UseLiveDataResult<T> {
 
 export function useLiveData<T>(
   url: string,
-  intervalMs: number = 60000
+  intervalMs: number = 60000,
+  initial: T | null = null,
 ): UseLiveDataResult<T> {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
+  // A page rendered on the server hands over its first snapshot, so the numbers are there before any fetch.
+  const [data, setData] = useState<T | null>(initial);
+  const [loading, setLoading] = useState(initial == null);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const mountedRef = useRef(true);
@@ -53,6 +55,6 @@ export function useLiveData<T>(
 }
 
 // Convenience: fetch once (e.g. for chart history that doesn't need polling)
-export function useFetchOnce<T>(url: string): UseLiveDataResult<T> {
-  return useLiveData<T>(url, 600_000); // refresh every 10 min
+export function useFetchOnce<T>(url: string, initial: T | null = null): UseLiveDataResult<T> {
+  return useLiveData<T>(url, 600_000, initial); // refresh every 10 min
 }

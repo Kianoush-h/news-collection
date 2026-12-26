@@ -44,13 +44,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: desc,
     alternates: alternates(path),
     openGraph: {
-      ...openGraph({ title: b.title, description: desc, path, type: "article", imagePath: "/opengraph-image" }),
+      ...openGraph({ title: b.title, description: desc, path, type: "article", imagePath: `${path}/opengraph-image` }),
       type: "article",
       publishedTime: `${b.date}T11:00:00Z`,
       modifiedTime: modifiedAt(b),
       authors: [`${SITE_URL}/about`],
     },
-    twitter: twitter({ title: b.title, description: desc }),
+    twitter: twitter({ title: b.title, description: desc, imagePath: `${path}/opengraph-image` }),
   };
 }
 
@@ -72,7 +72,7 @@ export default async function BriefPage({ params }: PageProps) {
     "@type": "NewsArticle",
     headline: b.title.slice(0, 110),
     description: b.summary,
-    image: [`${SITE_URL}/opengraph-image`],
+    image: [`${url}/opengraph-image`],
     datePublished: `${b.date}T11:00:00Z`,
     dateModified: modifiedAt(b),
     author: { "@type": "Organization", name: "Crisis Watch", url: `${SITE_URL}/about` },

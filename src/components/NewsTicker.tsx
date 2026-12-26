@@ -16,8 +16,10 @@ interface NewsResponse {
   ticker: NewsItem[];
 }
 
-export default function NewsTicker() {
-  const { data, loading, error } = useLiveData<NewsResponse>("/api/news", 120000);
+export type NewsTickerInitial = NewsResponse | null;
+
+export default function NewsTicker({ initial }: { initial?: NewsTickerInitial } = {}) {
+  const { data, loading, error } = useLiveData<NewsResponse>("/api/news", 120000, initial ?? null);
   const news = data?.ticker ?? [];
   const serverError = (data as NewsResponse & { error?: string })?.error;
 

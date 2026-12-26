@@ -1,23 +1,17 @@
 import { NextResponse } from "next/server";
-import { dbGet, ensureStarted } from "@/lib/db";
-import { relativeTime } from "@/lib/news-sources";
+import { ensureStarted } from "@/lib/db";
+import { newsView } from "@/lib/news-view";
 
 export async function GET() {
   ensureStarted();
-  const news = dbGet("news");
+  const news = newsView();
   if (!news) {
     return NextResponse.json(
       { ticker: [], blog: [], error: "Data loading", updatedAt: new Date().toISOString() },
       { status: 503 },
     );
   }
-  // "9 hr ago" is worked out now, not when the story was fetched.
-  const fresh = news as { ticker?: { at?: string; time?: string }[]; blog?: unknown[] };
-  const body = {
-    ...fresh,
-    ticker: (fresh.ticker ?? []).map((item) => ({ ...item, time: item.at ? relativeTime(item.at) : item.time })),
-  };
-  return NextResponse.json(body, {
+  return NextResponse.json(news, {
     headers: {
       "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=180",
     },
