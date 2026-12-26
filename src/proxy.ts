@@ -9,7 +9,11 @@ export function proxy(req: NextRequest) {
   const proto = req.headers.get("x-forwarded-proto") ?? "https";
   const local = host === "localhost" || host === "127.0.0.1" || host === "" || /^10\.|^172\.|^192\.168\./.test(host);
   if (local || (host === CANONICAL_HOST && proto === "https")) return NextResponse.next();
-  const url = new URL(req.nextUrl.pathname + req.nextUrl.search, `https://${CANONICAL_HOST}`);
+  // The host is fixed first and the path set on it, so a path like "//evil.example" cannot change the destination.
+  const url = new URL(`https://${CANONICAL_HOST}`);
+  url.pathname = req.nextUrl.pathname.replace(/^\/+/, "/");
+  url.search = req.nextUrl.search;
+  if (url.hostname !== CANONICAL_HOST) return new NextResponse(null, { status: 400 });
   return NextResponse.redirect(url, 301);
 }
 
